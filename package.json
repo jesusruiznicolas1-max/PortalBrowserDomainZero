@@ -1,0 +1,17 @@
+{
+  "name": "dual-proxy-site",
+  "version": "1.1.0",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "@mercuryworkshop/scramjet": "^1.1.0",
+    "@titaniumnetwork-dev/ultraviolet": "^3.2.10",
+    "@mercuryworkshop/bare-mux": "^2.1.9",
+    "@mercuryworkshop/epoxy-transport": "^2.1.28",
+    "@mercuryworkshop/wisp-js": "^0.4.1",
+    "@mercuryworkshop/libcurl-transport": "^1.0.0"
+  }
+}
