@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 60,
+      "includeFiles": "index.html\nfavicon.ico\napple-touch-icon.png\nimages/**\npublic/**\nserver.js\npackage.json"
+    }
+  },
+  "rewrites": [
+    { "source": "/scramjet/:path*", "destination": "/api/index" },
+    { "source": "/controller/:path*", "destination": "/api/index" },
+    { "source": "/bootstrap-init.js", "destination": "/api/index" },
+    { "source": "/src/:path*", "destination": "/api/index" },
+    { "source": "/wisp", "destination": "/api/index" },
+    { "source": "/wisp/:path*", "destination": "/api/index" },
+    { "source": "/health", "destination": "/api/index" },
+    { "source": "/api/health", "destination": "/api/index" }
+  ]
+}

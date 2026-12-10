@@ -1,0 +1,2311 @@
+<link rel="icon" type="image/jpeg" href="src/images/icon.jpg">
+<link rel="shortcut icon" type="image/jpeg" href="src/images/icon.jpg">
+<link rel="apple-touch-icon" href="src/images/icon.jpg">
+<link rel="icon" type="image/jpeg" href="https://user.uploads.dev/file/6e71cc098e0a4bdc26e8dc7160074d5c.jpg">
+<link rel="apple-touch-icon" href="https://user.uploads.dev/file/6e71cc098e0a4bdc26e8dc7160074d5c.jpg">
+<style>
+  :root {
+    --bg0: #060a16;
+    --bg1: #0b1122;
+    --bg2: #111830;
+    --bar: #0d1428;
+    --line: #1c2440;
+    --line2: #2a3560;
+    --pill: #141b33;
+    --tab-active: #2b3358;
+    --tab-active-line: #454f86;
+    --text: #e8ebf4;
+    --text-dim: #a4abc2;
+    --text-bright: #c6cce0;
+    --muted: #8b93ad;
+    --muted2: #5f6880;
+    --accent: #6366f1;
+    --accent-h: #5457e5;
+    --accent-soft: #8fa0ff;
+    --hover: #151d38;
+    --surface: #121830;
+    --surface-line: #26305a;
+    --surface-hover: #232c52;
+    --panel: #0d1430;
+    --panel-deep: #080d1f;
+    --glow: #101838;
+    --globe-line: #34406f;
+    --thumb: #3a4678;
+    --thumb-h: #4a5789;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --err: #f87171;
+  }
+  :root[data-theme="ocean"] {
+    --bg0: #04101d;
+    --bg1: #071a30;
+    --bg2: #0b2742;
+    --bar: #071c33;
+    --line: #12314f;
+    --line2: #1e4f7e;
+    --pill: #0a233b;
+    --tab-active: #0e3a61;
+    --tab-active-line: #2f7ab0;
+    --text: #e6f2fb;
+    --text-dim: #9dc0d8;
+    --text-bright: #cbe6f7;
+    --muted: #7b9cb5;
+    --muted2: #546f85;
+    --accent: #0ea5e9;
+    --accent-h: #0284c7;
+    --accent-soft: #7dd3fc;
+    --hover: #0a2946;
+    --surface: #082138;
+    --surface-line: #16425f;
+    --surface-hover: #12395c;
+    --panel: #071e36;
+    --panel-deep: #020c16;
+    --glow: #0a2c4e;
+    --globe-line: #22648f;
+    --thumb: #1d4e77;
+    --thumb-h: #2f719f;
+  }
+  :root[data-theme="emerald"] {
+    --bg0: #041410;
+    --bg1: #07231c;
+    --bg2: #0b3329;
+    --bar: #072219;
+    --line: #134134;
+    --line2: #1f6650;
+    --pill: #0a2c22;
+    --tab-active: #10493a;
+    --tab-active-line: #31946f;
+    --text: #e6faf1;
+    --text-dim: #9fd0bc;
+    --text-bright: #c9ecdd;
+    --muted: #7ba795;
+    --muted2: #55776c;
+    --accent: #10b981;
+    --accent-h: #059669;
+    --accent-soft: #6ee7b7;
+    --hover: #0a3026;
+    --surface: #082a21;
+    --surface-line: #17493c;
+    --surface-hover: #134d3b;
+    --panel: #07251d;
+    --panel-deep: #02100c;
+    --glow: #0a4030;
+    --globe-line: #24795f;
+    --thumb: #1f5f4c;
+    --thumb-h: #31856d;
+  }
+  :root[data-theme="crimson"] {
+    --bg0: #170710;
+    --bg1: #26101a;
+    --bg2: #361724;
+    --bar: #270d18;
+    --line: #4d1e30;
+    --line2: #7a2c46;
+    --pill: #321222;
+    --tab-active: #572031;
+    --tab-active-line: #ac4f68;
+    --text: #fdeaf0;
+    --text-dim: #d3a3b3;
+    --text-bright: #f7cbd7;
+    --muted: #ad7d8d;
+    --muted2: #7d5663;
+    --accent: #f43f5e;
+    --accent-h: #e11d48;
+    --accent-soft: #fda4af;
+    --hover: #3a1424;
+    --surface: #2d1220;
+    --surface-line: #5d2740;
+    --surface-hover: #542033;
+    --panel: #280e1a;
+    --panel-deep: #10050b;
+    --glow: #4c1626;
+    --globe-line: #8f3a52;
+    --thumb: #6e2c42;
+    --thumb-h: #96505f;
+  }
+  :root { color-scheme: dark; }
+  :root[data-ui="light"] {
+    color-scheme: light;
+    --bg0: #edf1f8;
+    --bg1: #e3e9f4;
+    --bg2: #d7e0f0;
+    --bar: #ffffff;
+    --line: #d9e1f2;
+    --line2: #b7c3e0;
+    --pill: #edf2fa;
+    --tab-active: #ffffff;
+    --tab-active-line: #a9b7d8;
+    --text: #16203a;
+    --text-dim: #4c5878;
+    --text-bright: #232e52;
+    --muted: #66708f;
+    --muted2: #8b93ad;
+    --accent-soft: var(--accent);
+    --hover: #e4eaf7;
+    --surface: #ffffff;
+    --surface-line: #cfdaef;
+    --surface-hover: #e2e9f6;
+    --panel: #ffffff;
+    --panel-deep: #e7edf8;
+    --glow: #dbe4f8;
+    --globe-line: #b7c3e0;
+    --thumb: #bfcadd;
+    --thumb-h: #a3b1d0;
+  }
+  :root[data-ui="light"] .tab.active { color: var(--text); }
+  :root[data-ui="light"] .tab:hover { color: var(--text); }
+  :root[data-ui="light"] #newTabBtn:hover,
+  :root[data-ui="light"] .nbtn:hover:not(:disabled),
+  :root[data-ui="light"] #urlGo:hover,
+  :root[data-ui="light"] .chip:hover { color: var(--text); }
+  :root[data-ui="light"] .sbtn { color: var(--text); }
+  :root[data-ui="light"] .sbtn.primary,
+  :root[data-ui="light"] .sbtn.danger { color: #fff; }
+  :root[data-ui="light"] .ebtn { color: var(--text); }
+  :root[data-ui="light"] .ebtn.primary { color: #fff; }
+  :root[data-ui="light"] #tabTrack { background: rgba(22, 32, 58, .12); }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg0);
+    color: var(--text);
+    font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+    text-align: left;
+    overflow: hidden;
+  }
+  /* ---- boot loader (first paint, covers everything until boot settles) ---- */
+  #bootLoader {
+    position: fixed; inset: 0; z-index: 9999;
+    background: var(--bg0);
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity .35s ease;
+  }
+  #bootLoader.done { opacity: 0; pointer-events: none; }
+  #bootLoader .bl-inner, .tabLoader .bl-inner { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+  #bootLoader .bl-spin, .tabLoader .bl-spin {
+    width: 14px; height: 14px; border-radius: 50%; flex: none;
+    border: 2px dotted var(--muted);
+    animation: blspin 1s linear infinite;
+  }
+  @keyframes blspin { to { transform: rotate(360deg); } }
+  /* per-tab loader: same look, sits BEHIND page content so proxied pages,
+     start page and error screens paint on top of it during navigation.
+     Page layers (.page iframe / .startWrap / .errWrap) all stack above it. */
+  .tabLoader {
+    position: absolute; inset: 0; z-index: 1;
+    background: var(--bg0);
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: none;
+  }
+  .tabLoader[hidden] { display: none; }
+  #browserWrap { display: flex; flex-direction: column; height: 100vh; height: 100dvh; background: var(--bg0); }
+  #browserWrap:fullscreen { height: 100%; }
+
+  /* ---- tab row ---- */
+  #tabRow {
+    display: flex; align-items: flex-end; gap: 8px;
+    padding: 8px 12px 0 12px;
+    background: var(--bar);
+    border-bottom: 1px solid var(--line);
+    min-height: 44px;
+  }
+  #tabList { display: flex; align-items: flex-end; gap: 6px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -ms-overflow-style: none; flex: 1; min-width: 0; padding-bottom: 0; scroll-behavior: smooth; }
+  #tabList::-webkit-scrollbar { display: none; width: 0; height: 0; }
+  .tab {
+    flex: none;
+    display: flex; align-items: center; gap: 8px;
+    background: transparent; color: var(--muted);
+    border: 1px solid transparent; border-bottom: none;
+    border-radius: 10px 10px 0 0;
+    padding: 7px 8px 8px 12px;
+    font-size: 13px; white-space: nowrap;
+    cursor: pointer; max-width: 220px;
+    user-select: none;
+  }
+  .tab:hover { background: var(--hover); color: var(--text-bright); }
+  .tab.active { background: var(--tab-active); color: #fff; border-color: var(--tab-active-line); box-shadow: inset 0 2px 0 var(--accent); }
+  .tab .gicon { width: 14px; height: 14px; flex: none; color: var(--accent-soft); }
+  .tab .fav { width: 14px; height: 14px; border-radius: 3px; flex: none; }
+  .tab .tlabel { overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+  .tab .x {
+    border: none; background: transparent; color: inherit; opacity: .6;
+    border-radius: 6px; cursor: pointer; font-size: 14px; line-height: 1;
+    padding: 2px 6px;
+  }
+  .tab .x:hover { background: rgba(255,255,255,.12); opacity: 1; }
+  .tab { cursor: grab; }
+  #tabList.tab-dragging, #tabList.tab-dragging .tab { cursor: grabbing; }
+  #tabList.tab-dragging .tab { user-select: none; -webkit-user-select: none; }
+  .tab.drag-ghost {
+    position: relative; z-index: 50;
+    box-shadow: 0 10px 28px rgba(0,0,0,.55);
+    opacity: 1;
+  }
+  #newTabBtn {
+    flex: none; margin-left: auto; margin-bottom: 6px;
+    display: flex; align-items: center; gap: 6px;
+    background: transparent; color: var(--text-bright);
+    border: 1px solid var(--line2); border-radius: 9px;
+    padding: 6px 12px; font-size: 13px; cursor: pointer;
+  }
+  #newTabBtn:hover { background: var(--surface-hover); color: #fff; border-color: var(--accent); }
+
+  /* ---- tab overflow scrollbar (custom: visible on every OS, only when tabs overflow) ---- */
+  #tabScroll { display: flex; align-items: center; padding: 3px 12px 5px 12px; background: var(--bar); border-bottom: 1px solid var(--line); }
+  #tabScroll[hidden] { display: none; }
+  #tabTrack { position: relative; flex: 1; height: 6px; border-radius: 999px; background: rgba(255,255,255,.06); cursor: pointer; touch-action: none; }
+  #tabThumb { position: absolute; top: 0; left: 0; height: 6px; min-width: 24px; border-radius: 999px; background: var(--thumb); cursor: grab; touch-action: none; }
+  #tabThumb:hover { background: var(--thumb-h); }
+  #tabThumb:active { cursor: grabbing; }
+
+  /* ---- nav row ---- */
+  #navRow {
+    display: flex; align-items: center; gap: 6px;
+    padding: 8px 12px;
+    background: var(--bar);
+    border-bottom: 1px solid var(--line);
+  }
+  .nbtn {
+    border: none; background: transparent; color: var(--muted);
+    width: 30px; height: 30px; border-radius: 8px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+  }
+  .nbtn:hover:not(:disabled) { background: var(--surface-hover); color: #fff; }
+  .nbtn:disabled { opacity: .3; cursor: default; }
+  .nbtn svg { width: 16px; height: 16px; }
+  #urlForm { flex: 1; display: flex; min-width: 0; }
+  #urlBar {
+    flex: 1; display: flex; align-items: center; gap: 8px;
+    background: var(--pill); border: 1px solid var(--line);
+    border-radius: 10px; padding: 0 6px 0 12px; height: 36px; min-width: 0;
+  }
+  #urlBar:focus-within { border-color: var(--accent); }
+  #urlBar svg { width: 15px; height: 15px; color: var(--muted); flex: none; }
+  #urlInput {
+    flex: 1; min-width: 0; background: transparent; border: none; outline: none;
+    color: var(--text); font-size: 13px;
+  }
+  #urlInput::placeholder { color: var(--muted2); }
+  #urlGo {
+    border: none; background: transparent; color: var(--muted);
+    width: 30px; height: 30px; border-radius: 7px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+  }
+  #urlGo:hover { background: var(--surface-hover); color: #fff; }
+  #urlGo svg { width: 15px; height: 15px; }
+  #statusEl { font-size: 12px; color: var(--muted); white-space: nowrap; margin-left: 8px; }
+  #statusEl.ok { color: var(--ok); }
+  #statusEl.bad { color: var(--warn); }
+  #statusEl.pulse { animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .45; } }
+  /* ---- viewport ---- */
+  #view { position: relative; flex: 1; min-height: 0; background: var(--bg0); }
+  .page { position: absolute; inset: 0; display: none; }
+  .page.active { display: block; }
+  /* URL page display paints ABOVE the per-tab loading screen (.tabLoader z-index:1) */
+  .page iframe { position: relative; z-index: 10; width: 100%; height: 100%; border: none; display: block; background: #fff; }
+  .page.start iframe { display: none; }
+
+  /* ---- start page ---- */
+  .startWrap {
+    position: absolute; inset: 0; z-index: 20; overflow-y: auto;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 12vh 20px 40px;
+    background: radial-gradient(700px 320px at 50% 30%, var(--glow) 0%, var(--bg0) 70%);
+  }
+  .globe {
+    width: 52px; height: 52px; border-radius: 14px;
+    background: linear-gradient(180deg, var(--tab-active), var(--panel));
+    border: 1px solid var(--globe-line);
+    box-shadow: 0 0 28px color-mix(in srgb, var(--accent) 30%, transparent);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 18px;
+  }
+  .globe svg { width: 26px; height: 26px; color: var(--accent-soft); }
+  .startWrap h1 { margin: 0 0 10px; font-size: 22px; font-weight: 700; letter-spacing: .1px; }
+  .startWrap .sub { margin: 0; color: var(--text-dim); font-size: 13.5px; text-align: center; max-width: 560px; }
+  .startWrap .sub2 { margin: 8px 0 0; color: var(--muted2); font-size: 12.5px; text-align: center; max-width: 560px; }
+  #quickForm { display: flex; gap: 10px; margin-top: 22px; width: min(560px, 92vw); }
+  #quickInput {
+    flex: 1; background: var(--surface); border: 1px solid var(--surface-line); color: var(--text);
+    border-radius: 10px; padding: 11px 14px; font-size: 13.5px; outline: none; min-width: 0;
+  }
+  #quickInput:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+  #quickInput::placeholder { color: var(--muted2); }
+  #quickGo {
+    border: none; border-radius: 10px; padding: 0 26px;
+    background: var(--accent); color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  #quickGo:hover { background: var(--accent-h); }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 16px; }
+  .chip {
+    background: var(--surface); border: 1px solid var(--surface-line); color: var(--text-dim);
+    border-radius: 999px; padding: 6px 14px; font-size: 12.5px; cursor: pointer;
+  }
+  .chip:hover { border-color: var(--accent); color: #fff; }
+
+  /* ---- setup panel ---- */
+  #setupPanel {
+    width: min(680px, 92vw); margin-top: 18px;
+    background: var(--panel); border: 1px solid var(--line2); border-radius: 14px;
+    padding: 16px 18px; font-size: 13px; color: var(--text-bright);
+  }
+  #setupPanel h3 { margin: 0 0 6px; font-size: 13px; color: #fff; }
+  #setupPanel p { margin: 6px 0; color: var(--text-dim); }
+  #setupPanel pre {
+    background: var(--panel-deep); border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 12px; overflow-x: auto; font-size: 12px; color: var(--text);
+    margin: 8px 0;
+  }
+  #setupPanel .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .sbtn {
+    background: var(--surface-hover); border: 1px solid var(--line2); color: #fff;
+    border-radius: 8px; padding: 7px 14px; font-size: 12.5px; cursor: pointer;
+  }
+  .sbtn:hover { background: var(--hover); border-color: var(--accent); }
+  .sbtn.primary { background: var(--accent); border-color: var(--accent); }
+  .sbtn.primary:hover { background: var(--accent-h); }
+
+  /* ---- error screen ---- */
+  .errWrap {
+    position: absolute; inset: 0; z-index: 30; overflow-y: auto;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 12vh 20px 40px;
+    background: radial-gradient(700px 320px at 50% 30%, var(--glow) 0%, var(--bg0) 70%);
+  }
+  .errWrap[hidden] { display: none; }
+  .errBox { width: min(560px, 92vw); text-align: center; }
+  .errIcon {
+    width: 52px; height: 52px; border-radius: 14px; margin: 0 auto 18px;
+    background: linear-gradient(180deg, #3a1f2b, #241019);
+    border: 1px solid #6b2d3a;
+    display: flex; align-items: center; justify-content: center;
+    color: #f87171; font-size: 24px; font-weight: 700;
+  }
+  .errBox h2 { margin: 0 0 8px; font-size: 22px; }
+  .errUrl { margin: 0 0 8px; color: var(--muted); font-size: 13px; word-break: break-all; }
+  .errMsg { margin: 0 0 6px; color: var(--text-dim); font-size: 13.5px; }
+  .errBtns { display: flex; gap: 10px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
+  .ebtn {
+    border: 1px solid var(--line2); background: var(--surface-hover); color: #fff;
+    border-radius: 10px; padding: 10px 22px; font-size: 14px; cursor: pointer;
+  }
+  .ebtn:hover:not(:disabled) { background: var(--hover); border-color: var(--accent); }
+  .ebtn:disabled { opacity: .6; cursor: default; }
+  .ebtn.primary { background: var(--accent); border-color: var(--accent); }
+  .ebtn.primary:hover:not(:disabled) { background: var(--accent-h); }
+  .errDetails {
+    margin: 16px auto 0; max-width: 100%;
+    background: var(--panel-deep); border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 12px; overflow-x: auto; text-align: left;
+    font-size: 12px; color: var(--text); white-space: pre-wrap; word-break: break-word;
+  }
+
+  /* ---- settings ---- */
+  #settingsPanel {
+    position: fixed; top: 104px; right: 12px; z-index: 600;
+    width: min(340px, calc(100vw - 24px));
+    max-height: calc(100vh - 104px - 12px);
+    max-height: calc(100dvh - 104px - 12px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--panel); border: 1px solid var(--line2); border-radius: 14px;
+    padding: 16px 18px; color: var(--text-bright); font-size: 13px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.5);
+  }
+  #settingsPanel[hidden] { display: none; }
+  #settingsPanel h3 { margin: 0 0 12px; font-size: 14px; color: var(--text); }
+  .srow { margin-bottom: 14px; }
+  .srow:last-child { margin-bottom: 2px; }
+  .srow > label { display: block; margin-bottom: 6px; color: var(--text-dim); font-size: 12.5px; }
+  .snote { margin: 6px 0 0; color: var(--muted2); font-size: 11.5px; }
+  .dd { position: relative; }
+  .dd-btn {
+    width: 100%; display: flex; align-items: center; gap: 10px;
+    background: var(--surface); border: 1px solid var(--surface-line); color: var(--text);
+    border-radius: 10px; padding: 9px 12px; font-size: 13px; cursor: pointer;
+  }
+  .dd-btn:hover { border-color: var(--accent); }
+  .dd-dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+  .dd-label { flex: 1; text-align: left; }
+  .dd-caret { color: var(--muted); font-size: 11px; }
+  .dd-list {
+    position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 2;
+    background: var(--panel); border: 1px solid var(--line2); border-radius: 10px;
+    padding: 4px; box-shadow: 0 8px 24px rgba(0,0,0,.5);
+  }
+  .dd-list[hidden] { display: none; }
+  .dd-opt {
+    width: 100%; display: flex; align-items: center; gap: 10px;
+    background: transparent; border: none; color: var(--text);
+    border-radius: 7px; padding: 9px 10px; font-size: 13px; cursor: pointer; text-align: left;
+  }
+  .dd-opt:hover { background: var(--surface-hover); }
+  .dd-opt.sel { background: var(--surface-hover); box-shadow: inset 0 0 0 1px var(--accent); }
+  .dd-opt .def { margin-left: auto; font-size: 11px; color: var(--muted2); }
+  .toggle-row { display: flex; align-items: flex-start; gap: 12px; }
+  .toggle-row .tbody { flex: 1; }
+  .toggle-row .tname { color: var(--text); font-size: 13px; }
+  .toggle {
+    width: 44px; height: 24px; border-radius: 999px; flex: none; margin-top: 2px;
+    background: var(--surface-hover); border: 1px solid var(--line2); position: relative; cursor: pointer;
+    padding: 0;
+  }
+  .toggle .knob {
+    position: absolute; top: 2px; left: 2px; width: 18px; height: 18px;
+    border-radius: 50%; background: var(--muted); transition: left .18s ease, background .18s ease;
+  }
+  .toggle.on { background: var(--accent); border-color: var(--accent); }
+  .toggle.on .knob { left: 22px; background: #fff; }
+  .sbtn.block { width: 100%; padding: 9px 14px; }
+  .sbtn.danger { background: #dc2626; border-color: #dc2626; }
+  .sbtn.danger:hover:not(:disabled) { background: #b91c1c; border-color: #b91c1c; }
+  .sbtn:disabled { opacity: .45; cursor: default; }
+  #clearCacheBtn, #clearDataBtn { width: 100%; }
+  /* ---- clear-data confirm modal ---- */
+  #clearDataModal {
+    position: fixed; inset: 0; z-index: 900;
+    background: rgba(0,0,0,.6);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  #clearDataModal[hidden] { display: none; }
+  .cdm-box {
+    width: min(420px, 94vw);
+    background: var(--panel); border: 1px solid var(--line2); border-radius: 14px;
+    padding: 20px; color: var(--text-bright); text-align: left;
+    box-shadow: 0 20px 60px rgba(0,0,0,.6);
+  }
+  .cdm-box h3 { margin: 0 0 8px; font-size: 16px; color: var(--text); }
+  .cdm-warn { margin: 0 0 6px; color: var(--err); font-size: 13.5px; font-weight: 600; }
+  .cdm-sub { margin: 8px 0; color: var(--text-dim); font-size: 13px; }
+  .cdm-sub b {
+    color: var(--text); background: var(--surface-hover); border: 1px solid var(--line2);
+    border-radius: 6px; padding: 1px 7px; font-family: monospace; font-size: 12.5px;
+  }
+  #clearDataInput {
+    width: 100%; background: var(--surface); border: 1px solid var(--surface-line); color: var(--text);
+    border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none;
+  }
+  #clearDataInput:focus { border-color: var(--err); box-shadow: 0 0 0 3px color-mix(in srgb, var(--err) 25%, transparent); }
+  .cdm-btns { display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px; }
+  #clearDataStatus { min-height: 16px; }
+
+  @media (max-width: 640px) {
+    #statusEl { display: none; }
+    #newTabBtn span { display: none; }
+    .tab .tlabel { max-width: 90px; }
+  }
+</style>
+
+<div id="bootLoader"><div class="bl-inner"><span class="bl-spin"></span><span>Loading page...</span></div></div>
+<div id="browserWrap">
+  <div id="tabRow">
+    <div id="tabList" role="tablist" aria-label="Tabs"></div>
+    <button id="newTabBtn" title="New tab">
+      <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>
+      <span>New Tab</span>
+    </button>
+  </div>
+  <div id="tabScroll" hidden><div id="tabTrack"><div id="tabThumb"></div></div></div>
+  <div id="navRow">
+    <button class="nbtn" id="backBtn" title="Back" aria-label="Back">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 3 5 8l5 5"/></svg>
+    </button>
+    <button class="nbtn" id="fwdBtn" title="Forward" aria-label="Forward">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3l5 5-5 5"/></svg>
+    </button>
+    <button class="nbtn" id="relBtn" title="Reload" aria-label="Reload">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 1.5v3h-3"/></svg>
+    </button>
+    <form id="urlForm" autocomplete="off" spellcheck="false">
+      <div id="urlBar">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6.2"/><path d="M1.8 8h12.4M8 1.8c-3.6 3.4-3.6 9 0 12.4M8 1.8c3.6 3.4 3.6 9 0 12.4"/></svg>
+        <input id="urlInput" type="text" placeholder="Enter URL (e.g. https://example.com)..." aria-label="Address bar">
+        <button id="urlGo" type="submit" title="Go" aria-label="Go">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 8h11M9 3.5 13.5 8 9 12.5"/></svg>
+        </button>
+      </div>
+    </form>
+    <span id="statusEl" class="pulse">Scramjet starting...</span>
+    <button id="settingsBtn" class="nbtn" title="Settings" aria-label="Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
+  <div id="view"></div>
+</div>
+
+<div id="settingsPanel" hidden>
+  <h3>Settings</h3>
+  <div class="srow">
+    <label>Transport</label>
+    <div class="dd" id="transportDD">
+      <button class="dd-btn" type="button"><span class="dd-dot"></span><span class="dd-label"></span><span class="dd-caret">▾</span></button>
+      <div class="dd-list" hidden>
+        <button class="dd-opt" type="button" data-v="libcurl"><span class="dd-dot" style="background:#6366f1"></span><span>Libcurl</span><span class="def">Default</span></button>
+        <button class="dd-opt" type="button" data-v="epoxy"><span class="dd-dot" style="background:#0ea5e9"></span><span>Epoxy</span></button>
+      </div>
+    </div>
+    <p class="snote">Switching transport reloads the page to reconnect.</p>
+  </div>
+  <div class="srow">
+    <label>Page theme</label>
+    <div class="dd" id="pageThemeDD">
+      <button class="dd-btn" type="button"><span class="dd-dot"></span><span class="dd-label"></span><span class="dd-caret">▾</span></button>
+      <div class="dd-list" hidden>
+        <button class="dd-opt" type="button" data-v="dark"><span class="dd-dot" style="background:#1e293b"></span><span>Dark mode</span><span class="def">Default</span></button>
+        <button class="dd-opt" type="button" data-v="light"><span class="dd-dot" style="background:#e8edf7"></span><span>Light mode</span></button>
+      </div>
+    </div>
+    <p class="snote">Sites that follow your system theme will use this, and the browser interface follows it too.</p>
+  </div>
+  <div class="srow">
+    <label>Theme</label>
+    <div class="dd" id="themeDD">
+      <button class="dd-btn" type="button"><span class="dd-dot"></span><span class="dd-label"></span><span class="dd-caret">▾</span></button>
+      <div class="dd-list" hidden>
+        <button class="dd-opt" type="button" data-v="slate"><span class="dd-dot" style="background:#6366f1"></span><span>Slate Indigo</span><span class="def">Default</span></button>
+        <button class="dd-opt" type="button" data-v="ocean"><span class="dd-dot" style="background:#0ea5e9"></span><span>Ocean Blue</span></button>
+        <button class="dd-opt" type="button" data-v="emerald"><span class="dd-dot" style="background:#10b981"></span><span>Emerald Green</span></button>
+        <button class="dd-opt" type="button" data-v="crimson"><span class="dd-dot" style="background:#f43f5e"></span><span>Crimson Rose</span></button>
+      </div>
+    </div>
+  </div>
+  <div class="srow toggle-row">
+    <div class="tbody">
+      <div class="tname">Open new tab links inside the Browser</div>
+      <p class="snote">Links that would open a native tab open in the browser tabs instead.</p>
+    </div>
+    <button id="linkToggle" class="toggle on" type="button" role="switch" aria-checked="true" aria-label="Open new tab links inside the Browser"><span class="knob"></span></button>
+  </div>
+  <div class="srow">
+    <label>Cache</label>
+    <button id="clearCacheBtn" class="sbtn block" type="button">Clear cache</button>
+    <p class="snote">Clears cached page content. Settings and open tabs stay.</p>
+  </div>
+  <div class="srow">
+    <label>Data</label>
+    <button id="clearDataBtn" class="sbtn block danger" type="button">Clear data...</button>
+    <p class="snote">Erases settings, cache, cookies and site data on this device.</p>
+  </div>
+</div>
+
+<div id="clearDataModal" hidden>
+  <div class="cdm-box" role="dialog" aria-modal="true" aria-labelledby="cdmTitle">
+    <h3 id="cdmTitle">Clear all data?</h3>
+    <p class="cdm-warn">This cannot be undone. All settings, cache, cookies and site data will be erased.</p>
+    <p class="cdm-sub">To confirm, type <b>yes</b> below.</p>
+    <input id="clearDataInput" type="text" placeholder="Type yes to confirm" autocomplete="off" spellcheck="false" aria-label="Type yes to confirm">
+    <div class="cdm-btns">
+      <button id="clearDataCancel" class="sbtn" type="button">Cancel</button>
+      <button id="clearDataConfirm" class="sbtn danger" type="button" disabled>Clear everything</button>
+    </div>
+    <p id="clearDataStatus" class="snote"></p>
+  </div>
+</div>
+
+<script src="/bootstrap-init.js"></script>
+<script>
+(function () {
+  "use strict";
+  var viewEl = document.getElementById("view");
+  var tabListEl = document.getElementById("tabList");
+  var tabScrollEl = document.getElementById("tabScroll");
+  var tabTrackEl = document.getElementById("tabTrack");
+  var tabThumbEl = document.getElementById("tabThumb");
+  var urlInput = document.getElementById("urlInput");
+  var urlForm = document.getElementById("urlForm");
+  var statusEl = document.getElementById("statusEl");
+  var backBtn = document.getElementById("backBtn");
+  var fwdBtn = document.getElementById("fwdBtn");
+  var relBtn = document.getElementById("relBtn");
+  var newTabBtn = document.getElementById("newTabBtn");
+  var settingsBtn = document.getElementById("settingsBtn");
+  var settingsPanel = document.getElementById("settingsPanel");
+  var transportDD = document.getElementById("transportDD");
+  var themeDD = document.getElementById("themeDD");
+  var linkToggle = document.getElementById("linkToggle");
+  var pageThemeDD = document.getElementById("pageThemeDD");
+  var clearCacheBtn = document.getElementById("clearCacheBtn");
+  var clearDataBtn = document.getElementById("clearDataBtn");
+  var clearDataModal = document.getElementById("clearDataModal");
+  var clearDataInput = document.getElementById("clearDataInput");
+  var clearDataCancel = document.getElementById("clearDataCancel");
+  var clearDataConfirm = document.getElementById("clearDataConfirm");
+  var clearDataStatus = document.getElementById("clearDataStatus");
+
+  var SETTINGS_KEY = "proxyBrowser.settings.v1";
+  var settings = { transport: "libcurl", theme: "slate", pageTheme: "dark", openLinksInProxy: true };
+  try {
+    var savedSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+    for (var sk in settings) if (savedSettings[sk] !== undefined) settings[sk] = savedSettings[sk];
+  } catch (e) {}
+  if (settings.transport !== "epoxy" && settings.transport !== "libcurl") settings.transport = "libcurl";
+  if (settings.theme !== "slate" && settings.theme !== "ocean" && settings.theme !== "emerald" && settings.theme !== "crimson") settings.theme = "slate";
+  if (settings.pageTheme !== "light" && settings.pageTheme !== "dark") settings.pageTheme = "dark";
+  settings.openLinksInProxy = settings.openLinksInProxy !== false;
+  function saveSettings() {
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {}
+  }
+  var THEME_NAMES = { slate: "Slate Indigo", ocean: "Ocean Blue", emerald: "Emerald Green", crimson: "Crimson Rose" };
+  var THEME_DOTS = { slate: "#6366f1", ocean: "#0ea5e9", emerald: "#10b981", crimson: "#f43f5e" };
+  var PAGE_THEME_NAMES = { dark: "Dark mode", light: "Light mode" };
+  var PAGE_THEME_DOTS = { dark: "#1e293b", light: "#e8edf7" };
+  // Windows already wrapped by wrapMatchMedia, and live fake MediaQueryLists
+  // (kept in our realm so setting changes can re-fire their change listeners).
+  var themedWindows = [];
+  var themedMQLs = [];
+  function applyTheme() {
+    if (settings.theme === "slate") document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", settings.theme);
+  }
+  applyTheme();
+
+  var tabs = [];
+  var activeId = null;
+  var tabSeq = 0;
+  var sj = { ready: false, controller: null, bootError: null, bootPromise: null };
+  var SEARCH = "https://www.google.com/search?q=";
+
+  function setStatus(text, cls) {
+    statusEl.textContent = text;
+    statusEl.className = cls || "";
+  }
+
+  var loaderHidden = false;
+  function hideLoader() {
+    if (loaderHidden) return;
+    loaderHidden = true;
+    var bl = document.getElementById("bootLoader");
+    if (!bl) return;
+    bl.classList.add("done");
+    setTimeout(function () {
+      try { bl.remove(); } catch (e) { bl.style.display = "none"; }
+    }, 450);
+  }
+
+  function normalizeUrl(raw) {
+    var s = (raw || "").trim();
+    if (!s) return null;
+    if (/^[a-zA-Z][a-zA-Z\d+\-.]*:\/\//.test(s)) return s;
+    if (s.indexOf(" ") !== -1 || s.indexOf(".") === -1) {
+      return SEARCH + encodeURIComponent(s);
+    }
+    return "https://" + s;
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function startPageHTML() {
+    return "<div class=\"startWrap\">" +
+      "<div class=\"globe\"><svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><circle cx=\"8\" cy=\"8\" r=\"6.2\"/><path d=\"M1.8 8h12.4M8 1.8c-3.6 3.4-3.6 9 0 12.4M8 1.8c3.6 3.4 3.6 9 0 12.4\"/></svg></div>" +
+      "<h1>Browser</h1>" +
+      "<p class=\"sub\">Pages load through the local Scramjet browser and Wisp connection.</p>" +
+      "<p class=\"sub2\">Run this site with Node.js on localhost or HTTPS. The proxy blocks private-network destinations.</p>" +
+      "<form id=\"quickForm\" autocomplete=\"off\" spellcheck=\"false\">" +
+        "<input id=\"quickInput\" type=\"text\" placeholder=\"https://example.com\" aria-label=\"Quick navigation\">" +
+        "<button id=\"quickGo\" type=\"submit\">Go</button>" +
+      "</form>" +
+      "<div class=\"chips\">" +
+        "<button class=\"chip\" data-u=\"https://example.com\">example.com</button>" +
+        "<button class=\"chip\" data-u=\"https://wikipedia.org\">wikipedia.org</button>" +
+        "<button class=\"chip\" data-u=\"https://github.com/MercuryWorkshop/scramjet\">scramjet repo</button>" +
+      "</div>" +
+      "<div id=\"setupSlot\"></div>" +
+    "</div>";
+  }
+
+  function setupPanelHTML() {
+    var origin = location.origin;
+    var isLocal = /^(http:\/\/localhost(:\d+)?|http:\/\/127\.0\.0\.1(:\d+)?)$/.test(origin);
+    var headline = sj.ready ? "Scramjet engine ready."
+      : isLocal ? "Backend not detected on this port."
+      : "Node backend required for proxying.";
+    var body = sj.ready
+      ? "<p>Connected to the local Wisp endpoint. Navigate with the address bar above.</p>"
+      : "<p>You are viewing the UI without its Node.js backend, so pages cannot be proxied yet. " +
+        "Run the bundled server, then open the printed localhost URL:</p>" +
+        "<pre>npm install\nnpm run dev   # -&gt; http://localhost:3030/</pre>" +
+        "<p>Server files ship with this project (<b>server.js</b> + <b>package.json</b>, UI is " +
+        "<b>index.html</b> in the same folder). HTTPS or localhost is required for the service worker.</p>";
+    return "<div id=\"setupPanel\"><h3>" + esc(headline) + "</h3>" + body +
+      "<div class=\"row\">" +
+        "<button class=\"sbtn\" id=\"dlServerBtn\" type=\"button\">Download server.js</button>" +
+        "<button class=\"sbtn\" id=\"dlPkgBtn\" type=\"button\">Download package.json</button>" +
+        "<button class=\"sbtn primary\" id=\"retryBtn\" type=\"button\">Retry connection</button>" +
+      "</div></div>";
+  }
+
+  function paintSetupSlot(page) {
+    var slot = page.el.querySelector("#setupSlot");
+    if (!slot) return;
+    if (sj.ready) { slot.innerHTML = ""; return; }
+    slot.innerHTML = setupPanelHTML();
+    var dlS = page.el.querySelector("#dlServerBtn");
+    var dlP = page.el.querySelector("#dlPkgBtn");
+    var retry = page.el.querySelector("#retryBtn");
+    if (dlS) dlS.onclick = function () { window.open("src/server.js", "_blank"); };
+    if (dlP) dlP.onclick = function () { window.open("src/package.json", "_blank"); };
+    if (retry) retry.onclick = function () { bootScramjet(true); };
+  }
+
+  function getActive() {
+    for (var i = 0; i < tabs.length; i++) if (tabs[i].id === activeId) return tabs[i];
+    return null;
+  }
+
+  function addTab(url) {
+    tabSeq++;
+    var id = "t" + Date.now() + "_" + tabSeq;
+    var page = document.createElement("div");
+    page.className = "page start active";
+    page.innerHTML = startPageHTML();
+    var frame = document.createElement("iframe");
+    frame.setAttribute("title", "Proxied page");
+    frame.setAttribute("allow", "fullscreen; autoplay; encrypted-media; picture-in-picture; clipboard-read; clipboard-write");
+    page.appendChild(frame);
+    viewEl.appendChild(page);
+
+    var tab = { id: id, title: "New Tab", url: url || "", el: page, iframe: frame, frameObj: null, startMode: !url };
+    tabs.push(tab);
+
+    var tabLoader = document.createElement("div");
+    tabLoader.className = "tabLoader";
+    tabLoader.hidden = true;
+    tabLoader.innerHTML = "<div class=\"bl-inner\"><span class=\"bl-spin\"></span><span>Loading page...</span></div>";
+    page.appendChild(tabLoader);
+
+    var errBox = document.createElement("div");
+    errBox.className = "errWrap";
+    errBox.hidden = true;
+    errBox.innerHTML = errorHTML();
+    page.appendChild(errBox);
+    var detPre = errBox.querySelector(".errDetails");
+    var detBtn = errBox.querySelector('[data-act="details"]');
+    var retryBtn = errBox.querySelector('[data-act="retry"]');
+    if (detBtn) detBtn.addEventListener("click", function () {
+      var show = detPre.hidden;
+      detPre.hidden = !show;
+      detBtn.textContent = show ? "Hide error details" : "Show error details";
+    });
+    if (retryBtn) retryBtn.addEventListener("click", function () { retryTab(tab); });
+    frame.addEventListener("load", function () {
+      try { spoofPageTheme(tab); } catch (e) {}
+      hideTabLoader(tab);
+      if (!tab.url) return; // start-mode shell (about:blank): no page title/icon to detect
+      checkServiceWorkerError(tab); detectFavicon(tab); detectPageTitle(tab, true); watchPageTitle(tab); attachLinkInterceptor(tab);
+    });
+
+    var qf = page.querySelector("#quickForm");
+    var qi = page.querySelector("#quickInput");
+    if (qf) qf.addEventListener("submit", function (e) {
+      e.preventDefault();
+      navigateActive(qi.value);
+      qi.blur();
+    });
+    var chips = page.querySelectorAll(".chip");
+    for (var c = 0; c < chips.length; c++) {
+      (function (btn) {
+        btn.addEventListener("click", function () { navigateActive(btn.getAttribute("data-u")); });
+      })(chips[c]);
+    }
+    paintSetupSlot(tab);
+    switchTab(id);
+    if (url) navigateTab(tab, url);
+    return tab;
+  }
+
+  function closeTab(id) {
+    var idx = -1;
+    for (var i = 0; i < tabs.length; i++) if (tabs[i].id === id) idx = i;
+    if (idx === -1) return;
+    var tab = tabs[idx];
+    try { if (tab._titleObs) tab._titleObs.disconnect(); } catch (e) {}
+    try { if (tab._titlePoll) clearInterval(tab._titlePoll); } catch (e) {}
+    try { if (tab._titleFallbackT) clearTimeout(tab._titleFallbackT); } catch (e) {}
+    tab._titleObs = null; tab._titlePoll = null; tab._titleFallbackT = null;
+    tab._waitingBoot = null;
+    try { if (tab._themeObs) tab._themeObs.disconnect(); } catch (e) {}
+    tab._themeObs = null; tab._themeObsDoc = null;
+    try { if (tab._schemeRescanT) clearTimeout(tab._schemeRescanT); } catch (e) {}
+    tab._schemeRescanT = null;
+    try { tab.el.remove(); } catch (e) {}
+    tabs.splice(idx, 1);
+    if (activeId === id) {
+      var next = tabs[Math.min(idx, tabs.length - 1)];
+      if (next) switchTab(next.id);
+      else addTab();
+    }
+    renderTabs();
+  }
+
+  function switchTab(id) {
+    activeId = id;
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].el.classList.toggle("active", tabs[i].id === id);
+    }
+    var t = getActive();
+    if (t) {
+      urlInput.value = t.url || "";
+      document.title = (t.title || "New Tab") + " - Proxy Browser";
+    }
+    renderTabs();
+  }
+
+  function globeIcon() {
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 16 16");
+    svg.setAttribute("class", "gicon");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.6");
+    var c = document.createElementNS(ns, "circle");
+    c.setAttribute("cx", "8"); c.setAttribute("cy", "8"); c.setAttribute("r", "6.2");
+    var p = document.createElementNS(ns, "path");
+    p.setAttribute("d", "M1.8 8h12.4M8 1.8c-3.6 3.4-3.6 9 0 12.4M8 1.8c3.6 3.4 3.6 9 0 12.4");
+    svg.appendChild(c); svg.appendChild(p);
+    return svg;
+  }
+
+  var tabDragEndTs = 0;
+  var tabDrag = null; // active Chrome-style tab drag {id, el, startX, rects, gap, ...}
+  var touchDragArmed = false;
+
+  function tabIndexOf(id) {
+    for (var i = 0; i < tabs.length; i++) if (tabs[i].id === id) return i;
+    return -1;
+  }
+
+  function moveTabToIndex(dragId, newIndex) {
+    var from = tabIndexOf(dragId);
+    if (from === -1) return false;
+    if (newIndex < 0) newIndex = 0;
+    if (newIndex >= tabs.length) newIndex = tabs.length - 1;
+    if (from === newIndex) return false;
+    var m = tabs.splice(from, 1)[0];
+    tabs.splice(newIndex, 0, m);
+    return true;
+  }
+
+  // Lift the tab and start following the pointer. Siblings slide aside.
+  function beginTabDrag(id, el, startX) {
+    if (tabDrag) return;
+    var kids = tabListEl.querySelectorAll(".tab");
+    var rects = [];
+    for (var i = 0; i < kids.length; i++) {
+      var r = kids[i].getBoundingClientRect();
+      rects.push({ id: kids[i].dataset.tabId, left: r.left, width: r.width });
+    }
+    var gap = 6;
+    try {
+      if (kids.length >= 2) {
+        var a = kids[0].getBoundingClientRect(), b = kids[1].getBoundingClientRect();
+        gap = Math.max(0, b.left - a.right);
+      }
+    } catch (e) {}
+    tabDrag = {
+      id: id, el: el, startX: startX,
+      rects: rects, gap: gap,
+      stripLeft: tabListEl.getBoundingClientRect().left,
+      scroll0: tabListEl.scrollLeft,
+      targetIndex: tabIndexOf(id),
+      lastX: startX, edgeDir: 0, raf: 0
+    };
+    try { tabListEl.style.scrollBehavior = "auto"; } catch (e) {}
+    tabListEl.classList.add("tab-dragging");
+    el.classList.add("drag-ghost");
+    el.style.transition = "none";
+    for (var j = 0; j < kids.length; j++) {
+      if (kids[j] !== el) kids[j].style.transition = "transform .18s ease";
+    }
+    tabDrag.raf = requestAnimationFrame(tabDragTick);
+    positionTabDrag(startX);
+  }
+
+  function tabDragTick() {
+    if (!tabDrag) return;
+    if (tabDrag.edgeDir !== 0) {
+      try { tabListEl.scrollLeft += tabDrag.edgeDir * 8; } catch (e) {}
+      positionTabDrag(tabDrag.lastX);
+    }
+    tabDrag.raf = requestAnimationFrame(tabDragTick);
+  }
+
+  // Keep the dragged tab under the cursor; shift siblings to open a gap.
+  function positionTabDrag(clientX) {
+    var d = tabDrag;
+    if (!d) return;
+    d.lastX = clientX;
+    var stripRect = tabListEl.getBoundingClientRect();
+    if (clientX < stripRect.left + 28) d.edgeDir = -1;
+    else if (clientX > stripRect.right - 28) d.edgeDir = 1;
+    else d.edgeDir = 0;
+    var scrollNow = tabListEl.scrollLeft;
+    var dx = (clientX - d.startX) + (scrollNow - d.scroll0);
+    d.el.style.transform = "translateX(" + dx + "px) scale(1.06)";
+    var px = clientX - d.stripLeft + scrollNow;
+    var others = [];
+    for (var i = 0; i < d.rects.length; i++) {
+      if (d.rects[i].id === d.id) continue;
+      others.push({
+        id: d.rects[i].id,
+        mid: (d.rects[i].left - d.stripLeft + d.scroll0) + d.rects[i].width / 2,
+        w: d.rects[i].width
+      });
+    }
+    var target = 0;
+    while (target < others.length && px > others[target].mid) target++;
+    d.targetIndex = target;
+    var dragW = 0;
+    for (var q = 0; q < d.rects.length; q++) {
+      if (d.rects[q].id === d.id) { dragW = d.rects[q].width; break; }
+    }
+    var base = d.rects.length ? (d.rects[0].left - d.stripLeft + d.scroll0) : 0;
+    var acc = base, k = 0;
+    var newLeft = {};
+    for (k = 0; k <= others.length; k++) {
+      if (k === target) acc += dragW + d.gap;
+      if (k < others.length) { newLeft[others[k].id] = acc; acc += others[k].w + d.gap; }
+    }
+    var kids = tabListEl.querySelectorAll(".tab");
+    for (var n = 0; n < kids.length; n++) {
+      var kid = kids[n];
+      if (kid === d.el) continue;
+      var kidId = kid.dataset.tabId;
+      var oldC = 0;
+      for (var p = 0; p < d.rects.length; p++) {
+        if (d.rects[p].id === kidId) { oldC = d.rects[p].left - d.stripLeft + d.scroll0; break; }
+      }
+      var shift = newLeft[kidId] - oldC;
+      kid.style.transform = shift ? "translateX(" + shift + "px)" : "";
+    }
+  }
+
+  // Drop: commit the new order with a FLIP settle animation.
+  function endTabDrag(commit) {
+    var d = tabDrag;
+    if (!d) return;
+    tabDrag = null;
+    touchDragArmed = false;
+    try { cancelAnimationFrame(d.raf); } catch (e) {}
+    try { tabListEl.classList.remove("tab-dragging"); } catch (e) {}
+    try { tabListEl.style.scrollBehavior = ""; } catch (e) {}
+    var oldLeft = {};
+    var kids = tabListEl.querySelectorAll(".tab");
+    for (var i = 0; i < kids.length; i++) {
+      try { oldLeft[kids[i].dataset.tabId] = kids[i].getBoundingClientRect().left; } catch (e) {}
+      kids[i].style.transition = "";
+      kids[i].style.transform = "";
+      kids[i].classList.remove("drag-ghost");
+    }
+    if (commit) moveTabToIndex(d.id, d.targetIndex);
+    tabDragEndTs = Date.now();
+    renderTabs();
+    var kids2 = tabListEl.querySelectorAll(".tab");
+    for (var j = 0; j < kids2.length; j++) {
+      (function (el) {
+        var id = el.dataset.tabId;
+        if (!(id in oldLeft)) return;
+        var dx = 0;
+        try { dx = oldLeft[id] - el.getBoundingClientRect().left; } catch (e) {}
+        if (dx) {
+          el.style.transition = "none";
+          el.style.transform = "translateX(" + dx + "px)";
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+              el.style.transition = "transform .2s ease";
+              el.style.transform = "";
+              setTimeout(function () {
+                if (!tabDrag) { el.style.transition = ""; el.style.transform = ""; }
+              }, 240);
+            });
+          });
+        }
+      })(kids2[j]);
+    }
+  }
+
+  // Arm a potential drag: immediate threshold for mouse, long-press for touch.
+  function armTabDrag(e, id, el) {
+    var sx = e.clientX, sy = e.clientY, pid = e.pointerId, ptype = e.pointerType || "mouse";
+    var done = false, lpTimer = null;
+    if (ptype !== "mouse") {
+      lpTimer = setTimeout(function () {
+        if (done || tabDrag) return;
+        touchDragArmed = true;
+        try { if (navigator.vibrate) navigator.vibrate(10); } catch (x) {}
+        beginTabDrag(id, el, sx);
+      }, 350);
+    }
+    function mv(ev) {
+      if (done || ev.pointerId !== pid) return;
+      var dx = ev.clientX - sx, dy = ev.clientY - sy;
+      if (ptype === "mouse") {
+        if (!tabDrag && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          beginTabDrag(id, el, sx);
+        }
+        if (tabDrag) {
+          try { ev.preventDefault(); } catch (x) {}
+          positionTabDrag(ev.clientX);
+        }
+      } else {
+        if (!tabDrag) {
+          if (Math.abs(dx) > 12 || Math.abs(dy) > 12) cleanup();
+        } else {
+          positionTabDrag(ev.clientX);
+        }
+      }
+    }
+    function up(ev) {
+      if (done || ev.pointerId !== pid) return;
+      if (lpTimer) { try { clearTimeout(lpTimer); } catch (x) {} lpTimer = null; }
+      if (tabDrag) endTabDrag(true);
+      cleanup();
+    }
+    function cancel(ev) {
+      if (done) return;
+      if (ev && ev.pointerId !== undefined && ev.pointerId !== pid) return;
+      if (lpTimer) { try { clearTimeout(lpTimer); } catch (x) {} lpTimer = null; }
+      if (tabDrag) endTabDrag(false);
+      cleanup();
+    }
+    function key(ev) {
+      if (ev.key === "Escape" && tabDrag) { endTabDrag(false); cleanup(); }
+    }
+    function cleanup() {
+      if (done) return;
+      done = true;
+      touchDragArmed = false;
+      window.removeEventListener("pointermove", mv);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", cancel);
+      document.removeEventListener("keydown", key);
+    }
+    window.addEventListener("pointermove", mv);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", cancel);
+    document.addEventListener("keydown", key);
+  }
+
+  function renderTabs() {
+    tabListEl.innerHTML = "";
+    for (var i = 0; i < tabs.length; i++) {
+      (function (t) {
+        var d = document.createElement("div");
+        d.className = "tab" + (t.id === activeId ? " active" : "");
+        d.setAttribute("role", "tab");
+        d.dataset.tabId = t.id;
+        var icon;
+        if (t.favUrl) {
+          icon = document.createElement("img");
+          icon.className = "fav";
+          icon.src = t.favUrl;
+          icon.alt = "";
+          icon.addEventListener("error", function () { t.favUrl = null; renderTabs(); });
+        } else {
+          icon = globeIcon();
+        }
+        var lab = document.createElement("span"); lab.className = "tlabel"; lab.textContent = t.title || "New Tab";
+        lab.title = t.url || "New Tab";
+        var x = document.createElement("button"); x.className = "x"; x.textContent = "×"; x.title = "Close tab";
+        x.addEventListener("click", function (e) { e.stopPropagation(); closeTab(t.id); });
+        d.appendChild(icon); d.appendChild(lab); d.appendChild(x);
+        d.addEventListener("click", function () {
+          if (Date.now() - tabDragEndTs < 300) return;
+          switchTab(t.id);
+        });
+        d.addEventListener("dblclick", function () {
+          var v = prompt("Tab title:", t.title);
+          if (v) { t.title = v; t.customTitle = true; renderTabs(); }
+        });
+        // Chrome-style drag: press and slide the tab; siblings make room.
+        d.addEventListener("pointerdown", function (e) {
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          if (e.target && e.target.closest && e.target.closest(".x")) return;
+          armTabDrag(e, t.id, d);
+        });
+        tabListEl.appendChild(d);
+      })(tabs[i]);
+    }
+    var activeEl = tabListEl.querySelector(".tab.active");
+    if (activeEl) {
+      try {
+        var tr = tabListEl.getBoundingClientRect();
+        var ar = activeEl.getBoundingClientRect();
+        if (ar.right > tr.right) tabListEl.scrollLeft += ar.right - tr.right;
+        else if (ar.left < tr.left) tabListEl.scrollLeft -= tr.left - ar.left;
+      } catch (e) {}
+    }
+    updateTabScroll();
+  }
+  function tabOverflow() {
+    return tabListEl.scrollWidth > tabListEl.clientWidth + 1;
+  }
+  function updateTabScroll() {
+    if (!tabScrollEl || !tabTrackEl || !tabThumbEl) return;
+    var need = tabOverflow();
+    tabScrollEl.hidden = !need;
+    if (!need) return;
+    try {
+      var trackW = tabTrackEl.clientWidth;
+      if (!trackW) return;
+      var frac = tabListEl.clientWidth / tabListEl.scrollWidth;
+      var thumbW = Math.max(24, Math.floor(trackW * frac));
+      var maxScroll = tabListEl.scrollWidth - tabListEl.clientWidth;
+      var maxThumb = Math.max(1, trackW - thumbW);
+      var p = maxScroll > 0 ? tabListEl.scrollLeft / maxScroll : 0;
+      if (p < 0) p = 0;
+      if (p > 1) p = 1;
+      tabThumbEl.style.width = thumbW + "px";
+      tabThumbEl.style.left = Math.round(p * maxThumb) + "px";
+    } catch (e) {}
+  }
+  tabListEl.addEventListener("scroll", function () { updateTabScroll(); }, { passive: true });
+  window.addEventListener("resize", function () { updateTabScroll(); });
+  if (tabTrackEl) tabTrackEl.addEventListener("pointerdown", function (e) {
+    if (e.target === tabThumbEl) return;
+    try {
+      var r = tabTrackEl.getBoundingClientRect();
+      var frac = r.width ? (e.clientX - r.left) / r.width : 0;
+      if (frac < 0) frac = 0;
+      if (frac > 1) frac = 1;
+      tabListEl.scrollLeft = frac * (tabListEl.scrollWidth - tabListEl.clientWidth);
+    } catch (err) {}
+  });
+  if (tabThumbEl) {
+    var thumbDrag = null;
+    tabThumbEl.addEventListener("pointerdown", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      thumbDrag = { x: e.clientX, sl: tabListEl.scrollLeft };
+      try { tabThumbEl.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    tabThumbEl.addEventListener("pointermove", function (e) {
+      if (!thumbDrag) return;
+      try {
+        var trackW = tabTrackEl.clientWidth;
+        var maxScroll = tabListEl.scrollWidth - tabListEl.clientWidth;
+        var maxThumb = Math.max(1, trackW - tabThumbEl.offsetWidth);
+        tabListEl.scrollLeft = thumbDrag.sl + (e.clientX - thumbDrag.x) * (maxScroll / maxThumb);
+      } catch (err) {}
+    });
+    var endThumbDrag = function () { thumbDrag = null; };
+    tabThumbEl.addEventListener("pointerup", endThumbDrag);
+    tabThumbEl.addEventListener("pointercancel", endThumbDrag);
+  }
+  tabListEl.addEventListener("wheel", function (e) {
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && tabListEl.scrollWidth > tabListEl.clientWidth) {
+      tabListEl.scrollLeft += e.deltaY;
+      e.preventDefault();
+    }
+  }, { passive: false });
+  // While a touch long-press drag is armed, keep the strip from scrolling.
+  tabListEl.addEventListener("touchmove", function (e) {
+    if (touchDragArmed) {
+      try { e.preventDefault(); } catch (err) {}
+    }
+  }, { passive: false });
+
+  function setPageMode(tab, mode) {
+    tab.startMode = (mode === "start");
+    tab.el.classList.toggle("start", mode === "start");
+    var sw = tab.el.querySelector(".startWrap");
+    var ew = tab.el.querySelector(".errWrap");
+    if (sw) sw.style.display = mode === "start" ? "" : "none";
+    if (ew) ew.hidden = mode !== "error";
+    tab.iframe.style.display = mode === "page" ? "block" : "none";
+  }
+
+  function showStartMode(tab, on) {
+    setPageMode(tab, on ? "start" : "page");
+  }
+
+  function errorHTML() {
+    return "<div class=\"errBox\">" +
+      "<div class=\"errIcon\">!</div>" +
+      "<h2>Couldn't load this page</h2>" +
+      "<p class=\"errUrl\"></p>" +
+      "<p class=\"errMsg\"></p>" +
+      "<div class=\"errBtns\">" +
+        "<button class=\"ebtn primary\" data-act=\"retry\" type=\"button\">Try again</button>" +
+        "<button class=\"ebtn\" data-act=\"details\" type=\"button\">Show error details</button>" +
+      "</div>" +
+      "<pre class=\"errDetails\" hidden></pre>" +
+    "</div>";
+  }
+
+  function errorDetails(tab, err) {
+    var lines = [];
+    lines.push("URL: " + (tab.url || "(none)"));
+    lines.push("Time: " + new Date().toISOString());
+    lines.push("Backend: " + (sj.ready ? "connected (Scramjet ready)" : "not connected (" + (sj.bootError || "no backend") + ")"));
+    lines.push("Wisp endpoint: " + (sj.ready ? "same-origin /wisp/" : "unavailable"));
+    if (err) {
+      var em = (err && err.message) ? String(err.message) : String(err);
+      var en = (err && err.name) ? String(err.name) : "";
+      lines.push((en && em.indexOf(en) !== 0) ? (en + ": " + em) : em);
+      if (err && err.stack) { lines.push(""); lines.push(String(err.stack).slice(0, 2000)); }
+    }
+    if (!sj.ready) {
+      lines.push("");
+      lines.push("Hint: run the bundled server (npm install && npm run dev),");
+      lines.push("then open http://localhost:3030/ over HTTP on localhost or via HTTPS.");
+    }
+    return lines.join("\n");
+  }
+
+  function showTabLoader(tab) {
+    if (!tab || !tab.el) return;
+    var el = tab.el.querySelector(".tabLoader");
+    if (!el) return;
+    if (tab.loadTimer) { try { clearTimeout(tab.loadTimer); } catch (e) {} }
+    el.hidden = false;
+    tab.loadTimer = setTimeout(function () { hideTabLoader(tab); }, 30000);
+  }
+
+  function hideTabLoader(tab) {
+    if (!tab) return;
+    if (tab.loadTimer) { try { clearTimeout(tab.loadTimer); } catch (e) {} tab.loadTimer = null; }
+    if (!tab.el) return;
+    var el = tab.el.querySelector(".tabLoader");
+    if (el) el.hidden = true;
+  }
+
+  function fallbackFavicon(tab) {
+    if (tab.favUrl || !tab.url) return;
+    try {
+      var host = new URL(tab.url).hostname;
+      if (host) tab.favUrl = "https://www.google.com/s2/favicons?domain=" + encodeURIComponent(host) + "&sz=64";
+    } catch (e) {}
+  }
+
+  // Prefer the page's own icon (same-origin through the proxy, so no leak),
+  // fall back to a favicon service by hostname, else the blue dot.
+  function detectFavicon(tab) {
+    tab.favUrl = null;
+    try {
+      var doc = tab.iframe.contentDocument;
+      if (doc) {
+        var links = doc.querySelectorAll('link[rel~="icon"]');
+        for (var i = links.length - 1; i >= 0; i--) {
+          var href = links[i].getAttribute("href");
+          if (href) {
+            try { tab.favUrl = new URL(href, doc.baseURI).toString(); break; }
+            catch (e) {}
+          }
+        }
+      }
+    } catch (e) {}
+    fallbackFavicon(tab);
+    renderTabs();
+  }
+
+  // Use the proxied page's own <title> (same-origin through the proxy).
+  // Scramjet wraps the real page in nested same-origin iframes, so the
+  // outer iframe's own document.title is usually empty. Walk down through
+  // nested iframes and use the first real <title> we find.
+  // Falls back to the hostname only when no page has a usable title.
+  function docTitleDeep(doc, depth) {
+    if (!doc || depth > 4) return "";
+    try {
+      var own = "";
+      try { own = (doc.title || "").trim(); } catch (e) { own = ""; }
+      if (own) return own;
+      var frames = null;
+      try { frames = doc.querySelectorAll("iframe"); } catch (e) { frames = null; }
+      if (frames) {
+        for (var i = 0; i < frames.length; i++) {
+          try {
+            var inner = frames[i].contentDocument;
+            if (inner) {
+              var t = docTitleDeep(inner, depth + 1);
+              if (t) return t;
+            }
+          } catch (e) {}
+        }
+      }
+    } catch (e) {}
+    return "";
+  }
+
+  function getProxiedTitle(tab) {
+    try {
+      var doc = tab.iframe.contentDocument;
+      if (!doc) return "";
+      return docTitleDeep(doc, 0);
+    } catch (e) { return ""; }
+  }
+
+  function detectPageTitle(tab, allowFallback) {
+    if (!tab || tab.customTitle) return false;
+    var name = getProxiedTitle(tab);
+    if (name) {
+      if (tab.title !== name) {
+        tab.title = name;
+        if (tab.id === activeId) document.title = name + " - Proxy Browser";
+        renderTabs();
+      }
+      return true;
+    }
+    if (allowFallback && !tab.customTitle) {
+      var fb = "";
+      try { fb = new URL(tab.url).hostname.replace(/^www\./, ""); }
+      catch (e) { fb = tab.url || "New Tab"; }
+      if (fb && tab.title !== fb) {
+        tab.title = fb;
+        if (tab.id === activeId) document.title = fb + " - Proxy Browser";
+        renderTabs();
+      }
+    }
+    return false;
+  }
+
+  // Keep the tab label in sync with SPA / JS-delayed title changes.
+  // Polls indefinitely (cheap title read) so late titles inside Scramjet's
+  // nested iframes still replace the "Loading..."/hostname placeholder.
+  function watchPageTitle(tab) {
+    try {
+      if (tab._titleObs) { try { tab._titleObs.disconnect(); } catch (e) {} tab._titleObs = null; }
+      if (tab._titlePoll) { try { clearInterval(tab._titlePoll); } catch (e) {} tab._titlePoll = null; }
+      if (tab._titleFallbackT) { try { clearTimeout(tab._titleFallbackT); } catch (e) {} tab._titleFallbackT = null; }
+      var doc = null;
+      try { doc = tab.iframe.contentDocument; } catch (e) { doc = null; }
+      if (doc) {
+        try {
+          var head = doc.querySelector("head") || doc.documentElement;
+          if (head && typeof MutationObserver !== "undefined") {
+            var obs = new MutationObserver(function () { detectPageTitle(tab, false); });
+            obs.observe(head, { childList: true, subtree: true, characterData: true });
+            tab._titleObs = obs;
+          }
+        } catch (e) {}
+      }
+      // One fallback pass: if no <title> shows up quickly, show the
+      // hostname temporarily (still replaced later when a title appears).
+      tab._titleFallbackT = setTimeout(function () {
+        tab._titleFallbackT = null;
+        if (!tab.customTitle && !getProxiedTitle(tab)) detectPageTitle(tab, true);
+      }, 4000);
+      tab._titlePoll = setInterval(function () {
+        if (!tab.el || !tab.el.parentNode) {
+          try { clearInterval(tab._titlePoll); } catch (e) {}
+          tab._titlePoll = null;
+          return;
+        }
+        detectPageTitle(tab, false);
+      }, 1000);
+    } catch (e) {}
+  }
+
+  function showError(tab, o) {
+    o = o || {};
+    hideTabLoader(tab);    setPageMode(tab, "error");
+    var box = tab.el.querySelector(".errWrap");
+    if (!box) return;
+    var urlEl = box.querySelector(".errUrl");
+    var msgEl = box.querySelector(".errMsg");
+    var detEl = box.querySelector(".errDetails");
+    var detBtn = box.querySelector('[data-act="details"]');
+    var retryBtn = box.querySelector('[data-act="retry"]');
+    if (urlEl) urlEl.textContent = tab.url || "";
+    if (msgEl) msgEl.textContent = o.message || "The site can't be reached.";
+    if (detEl) { detEl.textContent = o.details || ""; detEl.hidden = true; }
+    if (detBtn) detBtn.textContent = "Show error details";
+    if (retryBtn) { retryBtn.disabled = false; retryBtn.textContent = "Try again"; }
+    fallbackFavicon(tab);
+    try { tab.title = "Error - " + new URL(tab.url).hostname.replace(/^www\./, ""); }
+    catch (e) { tab.title = "Error"; }
+    renderTabs();
+  }
+
+  function retryTab(tab) {
+    var box = tab.el.querySelector(".errWrap");
+    var retryBtn = box ? box.querySelector('[data-act="retry"]') : null;
+    if (retryBtn) { retryBtn.disabled = true; retryBtn.textContent = "Retrying..."; }
+    function go() { navigateTab(tab, tab.url || ""); }
+    if (!sj.ready) { bootScramjet(true).then(go, go); }
+    else { go(); }
+  }
+
+  // Scramjet's service worker turns transport/fetch failures into a synthetic
+  // plain-text document ("Internal Service Worker Error: ...") with HTTP 500.
+  // frame.go() resolves normally for these, so detect the page content on
+  // every iframe load and route it to our error screen instead.
+  var SW_ERR_PREFIX = "Internal Service Worker Error:";
+  function checkServiceWorkerError(tab) {
+    if (!tab || !tab.url) return;
+    var doc = null;
+    try { doc = tab.iframe.contentDocument; } catch (e) { return; }
+    if (!doc || !doc.body) return;
+    var ct = "";
+    try { ct = doc.contentType || ""; } catch (e) {}
+    var txt = "";
+    try { txt = doc.body.innerText || ""; } catch (e) { return; }
+    txt = txt.replace(/^\s+/, "");
+    if (txt.indexOf(SW_ERR_PREFIX) !== 0) return;
+    if (ct && ct.indexOf("html") !== -1) return;
+    var raw = txt.slice(SW_ERR_PREFIX.length).trim() || "Unknown service worker error";
+    console.error("service worker error page:", raw);
+    showError(tab, {
+      message: "The site can't be reached. Check the address and your connection, then try again.",
+      details: errorDetails(tab, { message: raw })
+    });
+  }
+
+  function navigateTab(tab, raw) {
+    var url = normalizeUrl(raw);
+    if (!url) return;
+    tab.url = url;
+    tab.favUrl = null;
+    tab.customTitle = false;
+    if (tab.id === activeId) urlInput.value = url;
+    tab.title = "Loading...";
+    renderTabs();
+    setPageMode(tab, "page");
+    showTabLoader(tab);
+
+    function onFail(err) {
+      if (tab.url !== url) return;
+      console.error("frame.go failed:", err);
+      showError(tab, {
+        message: "The site can't be reached. Check the address and your connection, then try again.",
+        details: errorDetails(tab, err)
+      });
+    }
+
+    if (sj.ready && tab.frameObj) {
+      tab.frameObj.go(url).catch(onFail);
+    } else if (sj.ready && sj.controller) {
+      ensureFrame(tab).then(function () {
+        return tab.frameObj.go(url);
+      }).catch(onFail);
+    } else {
+      // Joins the single shared boot flight (see bootScramjet). The tab keeps
+      // its loader until the engine is actually ready or has truly failed.
+      tab._waitingBoot = url;
+      bootScramjet(true).then(function () {
+        if (tab._waitingBoot !== url) return;
+        tab._waitingBoot = null;
+        if (tab.url !== url) return;
+        if (sj.ready && sj.controller) {
+          ensureFrame(tab).then(function () {
+            return tab.frameObj.go(url);
+          }).catch(onFail);
+        } else {
+          console.error("navigate failed: no backend");
+          showError(tab, {
+            message: "Couldn't load this page because the proxy backend isn't connected.",
+            details: errorDetails(tab, sj.bootError ? new Error(sj.bootError) : new Error("bootstrap-init.js not found - the UI is running without its Node.js server."))
+          });
+        }
+      }, function (err) {
+        if (tab._waitingBoot !== url) return;
+        tab._waitingBoot = null;
+        if (tab.url !== url) return;
+        showError(tab, {
+          message: "Couldn't load this page because the proxy backend isn't connected.",
+          details: errorDetails(tab, err)
+        });
+      });
+    }
+  }
+
+  function navigateActive(raw) {
+    var t = getActive();
+    if (!t) t = addTab();
+    navigateTab(t, raw);
+  }
+
+  // Convert an href seen inside a proxied page back to the real URL.
+  // Accepts proxied (/~/sj/...) URLs and plain real URLs; null otherwise.
+  function toRealUrl(href, tab) {
+    var abs = href;
+    try { abs = new URL(href, (tab && tab.url) || location.href).toString(); }
+    catch (e) { return null; }
+    try {
+      var u = new URL(abs);
+      if (u.origin === location.origin) {
+        var m = u.pathname.match(/\/~\/sj\/[^\/]+\/(.+)/);
+        if (m) {
+          var dec = decodeURIComponent(m[1]);
+          if (/^[a-zA-Z][a-zA-Z\d+\-.]*:\/\//.test(dec)) {
+            if (u.search && dec.indexOf("?") === -1) dec += u.search;
+            if (u.hash && dec.indexOf("#") === -1) dec += u.hash;
+            return dec;
+          }
+          return null;
+        }
+        return null;
+      }
+    } catch (e) {}
+    if (/^https?:\/\//i.test(abs)) return abs;
+    return null;
+  }
+
+  // Intercepts clicks that would open a native tab (target=_blank,
+  // middle-click, ctrl/cmd/shift+click) plus window.open popups, and opens
+  // them as browser tabs instead. Normal clicks pass through untouched.
+  function attachLinkInterceptor(tab) {
+    var doc = null, cw = null;
+    try { doc = tab.iframe.contentDocument; cw = tab.iframe.contentWindow; }
+    catch (e) { return; }
+    if (!doc) return;
+    try {
+      if (!doc.__proxyLinkHook) {
+        doc.__proxyLinkHook = true;
+        var onClick = function (e) {
+          try {
+            if (!settings.openLinksInProxy) return;
+            if (e.defaultPrevented) return;
+            var isMiddle = e.type === "auxclick" && e.button === 1;
+            var isLeft = e.type === "click" && (e.button === 0 || e.button === undefined);
+            if (!isMiddle && !isLeft) return;
+            var el = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+            if (!el || el.hasAttribute("download")) return;
+            var raw = (el.getAttribute("href") || "").trim();
+            if (/^(javascript|mailto|tel|data|blob|#)/i.test(raw)) return;
+            if (isLeft && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+              var tg = (el.getAttribute("target") || "").toLowerCase();
+              if (tg !== "_blank") return;
+            }
+            var real = toRealUrl(el.href, tab);
+            if (!real) return;
+            e.preventDefault();
+            try { e.stopPropagation(); } catch (x) {}
+            addTab(real);
+          } catch (err) {}
+        };
+        doc.addEventListener("click", onClick, true);
+        doc.addEventListener("auxclick", onClick, true);
+      }
+      if (cw && !cw.__proxyOpenWrapped) {
+        try {
+          cw.__proxyOpenWrapped = true;
+          var origOpen = cw.open;
+          cw.open = function (url) {
+            try {
+              if (url && settings.openLinksInProxy) {
+                var real = toRealUrl(String(url), tab);
+                if (real) { addTab(real); return null; }
+              }
+            } catch (err) {}
+            if (typeof origOpen === "function") return origOpen.apply(this, arguments);
+            return null;
+          };
+        } catch (e) {}
+      }
+    } catch (e) {}
+  }
+
+  /* ---- page theme: force prefers-color-scheme inside proxied sites ----
+     Sites detect the OS theme via matchMedia('(prefers-color-scheme: ...)') in
+     JS and via @media (prefers-color-scheme) in CSS. Both are covered: a
+     matchMedia wrapper (JS detection + change listeners, live-updated when the
+     setting changes), a parent-side rewrite of scheme media rules and media
+     attributes (same-origin through the proxy, so CSSOM is fully accessible;
+     originals are recorded so flips restore-then-force), plus color-scheme on
+     each proxied document (native controls / scrollbars follow the setting).
+     Only tab iframe windows/documents are touched; the top UI is untouched. */
+  function pageThemeIsDark() { return settings.pageTheme !== "light"; }
+  function mqlMatchesFor(query) {
+    var q = String(query).toLowerCase();
+    if (q.indexOf("prefers-color-scheme") === -1) return null;
+    if (q.indexOf("dark") !== -1) return pageThemeIsDark();
+    if (q.indexOf("light") !== -1) return !pageThemeIsDark();
+    return pageThemeIsDark();
+  }
+  function makeThemedMQL(win, query, matches) {
+    var listeners = [];
+    var mql = {
+      matches: matches,
+      media: String(query),
+      onchange: null,
+      addListener: function (cb) { if (typeof cb === "function" && listeners.indexOf(cb) === -1) listeners.push(cb); },
+      removeListener: function (cb) { var i = listeners.indexOf(cb); if (i !== -1) listeners.splice(i, 1); },
+      addEventListener: function (type, cb) { if (type === "change") mql.addListener(cb); },
+      removeEventListener: function (type, cb) { if (type === "change") mql.removeListener(cb); },
+      dispatchEvent: function () { return false; }
+    };
+    mql.__pageThemeQuery = String(query);
+    mql.__pageThemeFire = function () {
+      var next = mqlMatchesFor(mql.__pageThemeQuery);
+      if (next === null || next === mql.matches) return;
+      mql.matches = next;
+      var ev = { matches: next, media: mql.media };
+      for (var i = 0; i < listeners.length; i++) { try { listeners[i].call(win, ev); } catch (e) {} }
+      if (typeof mql.onchange === "function") { try { mql.onchange.call(win, ev); } catch (e) {} }
+    };
+    try { if (typeof MediaQueryList !== "undefined" && MediaQueryList.prototype) Object.setPrototypeOf(mql, MediaQueryList.prototype); } catch (e) {}
+    themedMQLs.push(mql);
+    if (themedMQLs.length > 500) themedMQLs.splice(0, themedMQLs.length - 500);
+    return mql;
+  }
+  function wrapMatchMedia(win) {
+    if (!win || themedWindows.indexOf(win) !== -1) return;
+    var nativeMM = null;
+    try { nativeMM = win.matchMedia; } catch (e) { return; }
+    if (typeof nativeMM !== "function") return;
+    var bound = null;
+    try { bound = nativeMM.bind(win); } catch (e) { return; }
+    try {
+      win.matchMedia = function (query) {
+        try {
+          var forced = mqlMatchesFor(query);
+          if (forced !== null) return makeThemedMQL(win, query, forced);
+        } catch (e) {}
+        try { return bound(query); } catch (err) { return makeThemedMQL(win, query, false); }
+      };
+    } catch (e) { return; }
+    themedWindows.push(win);
+  }
+  function refreshThemedMQLs() {
+    for (var i = 0; i < themedMQLs.length; i++) {
+      try { themedMQLs[i].__pageThemeFire(); } catch (e) {}
+    }
+  }
+  function applyThemeToDocument(doc) {
+    if (!doc) return;
+    try {
+      var el = doc.documentElement;
+      if (el) el.style.colorScheme = pageThemeIsDark() ? "dark" : "light";
+    } catch (e) {}
+  }
+  // ---- CSS side: force @media (prefers-color-scheme) to follow the setting.
+  // A scheme feature is swapped for an always-true / always-false query so
+  // the rest of a compound query (screen, min-width, not, ...) keeps working.
+  var schemeRuleStore = [];
+  var SCHEME_TRUE = "(min-width: 0px)";
+  var SCHEME_FALSE = "(min-width: 100000px)";
+  var SCHEME_DARK_RE = /\(\s*prefers-color-scheme\s*:\s*dark\s*\)/gi;
+  var SCHEME_LIGHT_RE = /\(\s*prefers-color-scheme\s*:\s*light\s*\)/gi;
+  function forceSchemeMediaText(mediaText) {
+    if (typeof mediaText !== "string" || mediaText.toLowerCase().indexOf("prefers-color-scheme") === -1) return null;
+    var isDark = pageThemeIsDark();
+    var out = mediaText.replace(SCHEME_DARK_RE, isDark ? SCHEME_TRUE : SCHEME_FALSE)
+                       .replace(SCHEME_LIGHT_RE, isDark ? SCHEME_FALSE : SCHEME_TRUE);
+    return out === mediaText ? null : out;
+  }
+  function forceMediaRule(rule) {
+    var cur = null;
+    try { cur = rule.media ? rule.media.mediaText : null; } catch (e) { return; }
+    if (typeof cur !== "string") return;
+    var forced = forceSchemeMediaText(cur);
+    if (forced === null) return;
+    var known = false;
+    for (var i = 0; i < schemeRuleStore.length; i++) {
+      if (schemeRuleStore[i].rule === rule) { known = true; break; }
+    }
+    if (!known) {
+      if (schemeRuleStore.length >= 2000) {
+        var evicted = schemeRuleStore.shift();
+        try { evicted.rule.media.mediaText = evicted.orig; } catch (e) {}
+      }
+      schemeRuleStore.push({ rule: rule, orig: cur });
+    }
+    try { rule.media.mediaText = forced; } catch (e) {}
+  }
+  function restoreSchemeRules() {
+    for (var i = 0; i < schemeRuleStore.length; i++) {
+      try { schemeRuleStore[i].rule.media.mediaText = schemeRuleStore[i].orig; } catch (e) {}
+    }
+  }
+  function walkSchemeRules(rules) {
+    if (!rules) return;
+    for (var i = 0; i < rules.length; i++) {
+      var r = null;
+      try { r = rules[i]; } catch (e) { continue; }
+      if (!r) continue;
+      try { if (r.type === 4 && r.media) forceMediaRule(r); } catch (e) {}
+      try { if (r.cssRules) walkSchemeRules(r.cssRules); } catch (e) {}
+    }
+  }
+  function forceMediaAttr(el) {
+    try {
+      var stashed = null;
+      try { stashed = el.getAttribute("data-pagetheme-orig"); } catch (e) {}
+      var src = (stashed !== null && stashed !== undefined) ? stashed : ((el.getAttribute("media") || el.media) || "");
+      if (!src || src.toLowerCase().indexOf("prefers-color-scheme") === -1) return;
+      if (stashed === null || stashed === undefined) {
+        try { el.setAttribute("data-pagetheme-orig", src); } catch (e) {}
+      }
+      var forced = forceSchemeMediaText(src);
+      if (forced === null) return;
+      try { el.media = forced; } catch (e) { try { el.setAttribute("media", forced); } catch (e2) {} }
+    } catch (e) {}
+  }
+  function restoreMediaAttr(el) {
+    var orig = null;
+    try { orig = el.getAttribute("data-pagetheme-orig"); } catch (e) { return; }
+    if (orig === null || orig === undefined) return;
+    try { el.removeAttribute("data-pagetheme-orig"); } catch (e) {}
+    try { el.media = orig; } catch (e) { try { el.setAttribute("media", orig); } catch (e2) {} }
+  }
+  function rewriteSchemeCss(doc) {
+    var sheets = null;
+    try { sheets = doc.styleSheets; } catch (e) {}
+    if (sheets) {
+      for (var i = 0; i < sheets.length; i++) {
+        var sh = null;
+        try { sh = sheets[i]; } catch (e) { continue; }
+        if (!sh) continue;
+        try { walkSchemeRules(sh.cssRules); } catch (e) {}
+      }
+    }
+    try {
+      var adopted = doc.adoptedStyleSheets;
+      if (adopted) for (var a = 0; a < adopted.length; a++) {
+        try { if (adopted[a]) walkSchemeRules(adopted[a].cssRules); } catch (e) {}
+      }
+    } catch (e) {}
+    var els = null;
+    try { els = doc.querySelectorAll("style[media],link[media]"); } catch (e) {}
+    if (els) for (var k = 0; k < els.length; k++) { try { forceMediaAttr(els[k]); } catch (e) {} }
+  }
+  function restoreDocSchemeAttrs(doc) {
+    var els = null;
+    try { els = doc.querySelectorAll("[data-pagetheme-orig]"); } catch (e) {}
+    if (els) for (var k = 0; k < els.length; k++) { try { restoreMediaAttr(els[k]); } catch (e) {} }
+  }
+  function forEachProxiedFrame(tab, cb) {
+    var seen = [];
+    function visit(win, doc, depth) {
+      if (depth > 4) return;
+      if (doc && seen.indexOf(doc) !== -1) return;
+      if (doc) seen.push(doc);
+      try { cb(win, doc, depth); } catch (e) {}
+      var frames = null;
+      try { frames = doc ? doc.querySelectorAll("iframe,frame") : null; } catch (e) {}
+      if (!frames) return;
+      for (var i = 0; i < frames.length; i++) {
+        var w = null, d = null;
+        try { w = frames[i].contentWindow; } catch (e) {}
+        try { d = frames[i].contentDocument; } catch (e) {}
+        if (w || d) visit(w, d, depth + 1);
+      }
+    }
+    var w0 = null, d0 = null;
+    try { w0 = tab.iframe.contentWindow; } catch (e) {}
+    try { d0 = tab.iframe.contentDocument; } catch (e) {}
+    visit(w0, d0, 0);
+  }
+  function scheduleSchemeRescan(tab) {
+    try {
+      if (tab._schemeRescanT) return;
+      tab._schemeRescanT = setTimeout(function () {
+        tab._schemeRescanT = null;
+        try { spoofPageTheme(tab); } catch (e) {}
+      }, 250);
+    } catch (e) {}
+  }
+  function spoofPageTheme(tab) {
+    if (!tab) return;
+    forEachProxiedFrame(tab, function (win, doc) {
+      if (win) wrapMatchMedia(win);
+      if (doc) { applyThemeToDocument(doc); rewriteSchemeCss(doc); }
+    });
+    try { if (tab.iframe.contentDocument) armThemeObserver(tab, tab.iframe.contentDocument); } catch (e) {}
+  }
+  // Catch frames/styles Scramjet or the page adds after our pass (SPA
+  // navigations, lazy frames, injected styles): wrap newcomers immediately,
+  // then run a debounced full pass for their stylesheets.
+  function armThemeObserver(tab, doc) {
+    try {
+      if (tab._themeObs && tab._themeObsDoc === doc) return;
+      if (tab._themeObs) { try { tab._themeObs.disconnect(); } catch (e) {} tab._themeObs = null; tab._themeObsDoc = null; }
+      if (typeof MutationObserver === "undefined") return;
+      var root = doc.documentElement || doc;
+      var obs = new MutationObserver(function (muts) {
+        var rescan = false;
+        for (var i = 0; i < muts.length && !rescan; i++) {
+          var added = muts[i].addedNodes;
+          if (!added) continue;
+          for (var k = 0; k < added.length; k++) {
+            var n = added[k];
+            if (!n || n.nodeType !== 1) continue;
+            var tag = "";
+            try { tag = (n.tagName || "").toLowerCase(); } catch (e) {}
+            if (tag === "iframe" || tag === "frame") {
+              (function (fr) {
+                try { if (fr.contentWindow) wrapMatchMedia(fr.contentWindow); } catch (e) {}
+                try { if (fr.contentDocument) applyThemeToDocument(fr.contentDocument); } catch (e2) {}
+                try { fr.addEventListener("load", function () { scheduleSchemeRescan(tab); }); } catch (e3) {}
+              })(n);
+              rescan = true;
+              break;
+            }
+            if (tag === "style" || tag === "link") { rescan = true; break; }
+            try {
+              if (n.querySelector && n.querySelector("iframe,frame,style,link")) { rescan = true; break; }
+            } catch (e) {}
+          }
+        }
+        if (rescan) {
+          try {
+            forEachProxiedFrame(tab, function (win, doc2) {
+              if (win) wrapMatchMedia(win);
+              if (doc2) applyThemeToDocument(doc2);
+            });
+          } catch (e) {}
+          scheduleSchemeRescan(tab);
+        }
+      });
+      obs.observe(root, { childList: true, subtree: true });
+      tab._themeObs = obs;
+      tab._themeObsDoc = doc;
+    } catch (e) {}
+  }
+  // Applies the Page theme to both the browser UI and proxied pages.
+  // Recorded CSS originals are restored first so the flip re-forces cleanly.
+  function applyPageTheme() {
+    if (settings.pageTheme === "light") document.documentElement.setAttribute("data-ui", "light");
+    else document.documentElement.removeAttribute("data-ui");
+    try { restoreSchemeRules(); } catch (e) {}
+    for (var i = 0; i < tabs.length; i++) {
+      (function (tab) {
+        try {
+          forEachProxiedFrame(tab, function (win, doc) {
+            if (doc) restoreDocSchemeAttrs(doc);
+          });
+        } catch (e) {}
+        try { spoofPageTheme(tab); } catch (e) {}
+      })(tabs[i]);
+    }
+    refreshThemedMQLs();
+  }
+  function ensureFrame(tab) {
+    try { if (tab.iframe.contentWindow) wrapMatchMedia(tab.iframe.contentWindow); } catch (e) {}
+    try { if (tab.iframe.contentDocument) armThemeObserver(tab, tab.iframe.contentDocument); } catch (e) {}
+    if (tab.frameObj || !sj.controller) return Promise.resolve();
+    var plugins = [];
+    try {
+      if (window.$scramjetUtils) {
+        plugins.push(new window.$scramjetUtils.HttpCachePlugin());
+        plugins.push(new window.$scramjetUtils.UrlWatcherPlugin(function (url) {
+          tab.url = url;
+          tab.customTitle = false;
+          if (tab.id === activeId) urlInput.value = url;
+          if (!detectPageTitle(tab, false)) {
+            tab.title = "Loading...";
+            renderTabs();
+            watchPageTitle(tab);
+          } else {
+            watchPageTitle(tab);
+          }
+        }));
+        plugins.push(new window.$scramjetUtils.CatchEscapedLinksPlugin(function (url) {
+          return new URL("/?goto=" + encodeURIComponent(url.href), location.origin);
+        }));
+      }
+    } catch (e) { console.warn("plugin setup failed", e); }
+    tab.frameObj = sj.controller.createFrame(tab.iframe, { plugins: plugins });
+    return Promise.resolve();
+  }
+
+  // Single-flight boot: concurrent callers (a ?goto navigation racing the
+  // startup boot, rapid retries, ...) share one attempt instead of racing
+  // two controllers / service-worker registrations against each other.
+  function bootScramjet(isRetry) {
+    if (sj.bootPromise) return sj.bootPromise;
+    sj.bootError = null;
+    setStatus("Scramjet starting...", "pulse");
+    function useController(controller) {
+      sj.controller = controller;
+      sj.ready = true;
+      setStatus("Scramjet ready - " + (settings.transport === "epoxy" ? "Epoxy" : "Libcurl"), "ok");
+      // Recover tabs stuck on the error screen from an earlier failed boot.
+      // Tabs with a pending navigateTab waiter (tab._waitingBoot) navigate
+      // themselves when the shared flight settles, so skip them here to
+      // avoid issuing the same frame.go() twice.
+      tabs.forEach(function (tab) {
+        if (!tab.url || tab.startMode || tab._waitingBoot) return;
+        var errBox = null;
+        try { errBox = tab.el.querySelector(".errWrap"); } catch (e) {}
+        if (!errBox || errBox.hidden) return;
+        setPageMode(tab, "page");
+        showTabLoader(tab);
+        ensureFrame(tab).then(function () {
+          return tab.frameObj.go(tab.url);
+        }).catch(function (e) { console.error(e); });
+      });
+      tabs.forEach(function (tab) { if (!tab.url) paintSetupSlot(tab); });
+    }
+    function noBackend(message) {
+      sj.ready = false;
+      sj.bootError = message || "bootstrap-init.js missing (no Node backend)";
+      setStatus("Node backend required", "bad");
+      tabs.forEach(function (tab) { paintSetupSlot(tab); });
+      return Promise.resolve();
+    }
+    var p = bootWithTransport(settings.transport).then(useController, function (err) {
+      console.warn("transport boot failed, trying stock initBootstrap:", err && err.message ? err.message : err);
+      if (typeof window.initBootstrap === "function") {
+        return window.initBootstrap().then(useController, function () { return noBackend(); });
+      }
+      return noBackend(err && err.message ? String(err.message) : String(err));
+    });
+    sj.bootPromise = p;
+    function clearFlight() { if (sj.bootPromise === p) sj.bootPromise = null; }
+    p.then(clearFlight, clearFlight);
+    return p;
+  }
+
+  // Custom boot mirroring @mercuryworkshop/proxy-bootstrap's client init(),
+  // but with a user-selectable transport. Reads the server-baked config out
+  // of /bootstrap-init.js so paths always match the running server.
+  var bootstrapCfgPromise = null;
+  function getBootstrapConfig() {
+    if (bootstrapCfgPromise) return bootstrapCfgPromise;
+    bootstrapCfgPromise = fetch("/bootstrap-init.js").then(function (r) {
+      if (!r.ok) throw new Error("backend not detected (HTTP " + r.status + ")");
+      return r.text();
+    }).then(function (text) {
+      var m = text.match(/init\((\{[^}]*\})\)/);
+      if (!m) throw new Error("could not parse bootstrap config");
+      return JSON.parse(m[1]);
+    }).catch(function (err) {
+      bootstrapCfgPromise = null;
+      throw err;
+    });
+    return bootstrapCfgPromise;
+  }
+
+  function loadScriptFile(url) {
+    return new Promise(function (resolve, reject) {
+      if (document.querySelector('script[data-boot-src="' + url + '"]')) return resolve();
+      var s = document.createElement("script");
+      s.src = url;
+      s.async = false;
+      s.setAttribute("data-boot-src", url);
+      s.onload = function () { resolve(); };
+      s.onerror = function () { reject(new Error("Failed to load script " + url)); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function registerSw(path) {
+    return navigator.serviceWorker.register(path, {
+      type: "classic",
+      updateViaCache: "none"
+    }).then(function (registration) {
+      return navigator.serviceWorker.ready.then(function () {
+        if (registration.active) return registration.active;
+        if (registration.installing) {
+          return new Promise(function (resolve) {
+            var sw = registration.installing;
+            if (sw.state === "activated") return resolve(registration.active);
+            sw.addEventListener("statechange", function onChange() {
+              if (sw.state === "activated") {
+                sw.removeEventListener("statechange", onChange);
+                resolve(registration.active);
+              }
+            });
+          });
+        }
+        if (registration.waiting) {
+          return new Promise(function (resolve) {
+            navigator.serviceWorker.addEventListener("controllerchange", function () {
+              resolve(navigator.serviceWorker.controller);
+            }, { once: true });
+          });
+        }
+        throw new Error("No service worker found in registration");
+      });
+    });
+  }
+
+  function bootWithTransport(choice) {
+    if (!("serviceWorker" in navigator)) return Promise.reject(new Error("service workers not supported"));
+    return getBootstrapConfig().then(function (cfg) {
+      return registerSw(cfg.swPath).then(function (sw) {
+        return loadScriptFile(cfg.scramjetBundlePath)
+          .then(function () { return loadScriptFile(cfg.scramjetControllerApiPath); })
+          .then(function () { return loadScriptFile(cfg.scramjetUtilsBundlePath); })
+          .then(function () {
+            var wisp = (location.protocol === "https:" ? "wss:" : "ws:") + "//" + location.host + cfg.wispPath;
+            var transport;
+            if (choice === "epoxy") {
+              return loadScriptFile(cfg.epoxyClientPath).then(function () {
+                transport = new window.EpoxyTransport.EpoxyClient({ wisp: wisp });
+                return finishController(sw, cfg, transport);
+              });
+            }
+            return loadScriptFile(cfg.libcurlClientPath).then(function () {
+              transport = new window.LibcurlTransport.LibcurlClient({ wisp: wisp });
+              return finishController(sw, cfg, transport);
+            });
+          });
+      });
+    });
+  }
+
+  function finishController(sw, cfg, transport) {
+    var api = window.$scramjetController;
+    api.config.injectPath = cfg.scramjetControllerInjectPath;
+    api.config.wasmPath = cfg.scramjetWasmPath;
+    api.config.scramjetPath = cfg.scramjetBundlePath;
+    return new api.Controller({ serviceworker: sw, transport: transport });
+  }
+
+  /* ---- wire up UI ---- */
+  urlForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    navigateActive(urlInput.value);
+    urlInput.blur();
+  });
+  newTabBtn.addEventListener("click", function () { addTab(); });
+  backBtn.addEventListener("click", function () {
+    var t = getActive();
+    if (!t) return;
+    showTabLoader(t);
+    if (t.frameObj && sj.ready) { try { t.frameObj.back(); } catch (e) { hideTabLoader(t); } }
+    else { try { t.iframe.contentWindow.history.back(); } catch (e) { hideTabLoader(t); } }
+  });
+  fwdBtn.addEventListener("click", function () {
+    var t = getActive();
+    if (!t) return;
+    showTabLoader(t);
+    if (t.frameObj && sj.ready) { try { t.frameObj.forward(); } catch (e) { hideTabLoader(t); } }
+    else { try { t.iframe.contentWindow.history.forward(); } catch (e) { hideTabLoader(t); } }
+  });
+  relBtn.addEventListener("click", function () {
+    var t = getActive();
+    if (!t) return;
+    if (t.frameObj && sj.ready) { showTabLoader(t); try { t.frameObj.reload(); } catch (e) { hideTabLoader(t); } }
+    else if (!t.startMode) { showTabLoader(t); try { t.iframe.contentWindow.location.reload(); } catch (e) { hideTabLoader(t); } }
+    else if (t.url) { navigateTab(t, t.url); }
+  });
+
+  /* ---- settings UI ---- */
+  function paintDropdown(dd, value, names, dots) {
+    var btn = dd.querySelector(".dd-btn");
+    if (btn) {
+      var dot = btn.querySelector(".dd-dot");
+      var label = btn.querySelector(".dd-label");
+      if (dot && dots) dot.style.background = dots[value] || "transparent";
+      if (label) label.textContent = (names && names[value]) || value;
+    }
+    var opts = dd.querySelectorAll(".dd-opt");
+    for (var i = 0; i < opts.length; i++) {
+      opts[i].classList.toggle("sel", opts[i].getAttribute("data-v") === value);
+    }
+  }
+  function closeAllDropdowns(except) {
+    var lists = document.querySelectorAll(".dd-list");
+    for (var i = 0; i < lists.length; i++) {
+      if (lists[i].parentNode !== except) lists[i].hidden = true;
+    }
+  }
+  function wireDropdown(dd, getValue, onPick) {
+    var btn = dd.querySelector(".dd-btn");
+    var list = dd.querySelector(".dd-list");
+    if (btn) btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var willOpen = list.hidden;
+      closeAllDropdowns(dd);
+      list.hidden = !willOpen;
+    });
+    var opts = dd.querySelectorAll(".dd-opt");
+    for (var i = 0; i < opts.length; i++) {
+      (function (opt) {
+        opt.addEventListener("click", function (e) {
+          e.stopPropagation();
+          list.hidden = true;
+          onPick(opt.getAttribute("data-v"));
+        });
+      })(opts[i]);
+    }
+  }
+  function paintLinkToggle() {
+    linkToggle.classList.toggle("on", !!settings.openLinksInProxy);
+    linkToggle.setAttribute("aria-checked", settings.openLinksInProxy ? "true" : "false");
+  }
+  function paintSettings() {
+    paintDropdown(transportDD, settings.transport, { libcurl: "Libcurl", epoxy: "Epoxy" }, { libcurl: "#6366f1", epoxy: "#0ea5e9" });
+    paintDropdown(pageThemeDD, settings.pageTheme, PAGE_THEME_NAMES, PAGE_THEME_DOTS);
+    paintDropdown(themeDD, settings.theme, THEME_NAMES, THEME_DOTS);
+    paintLinkToggle();
+  }
+  settingsBtn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    settingsPanel.hidden = !settingsPanel.hidden;
+    if (!settingsPanel.hidden) closeAllDropdowns(null);
+  });
+  document.addEventListener("click", function (e) {
+    if (!settingsPanel.hidden && !settingsPanel.contains(e.target) && e.target !== settingsBtn && !settingsBtn.contains(e.target)) {
+      settingsPanel.hidden = true;
+    }
+    if (e.target && e.target.closest && !e.target.closest(".dd")) closeAllDropdowns(null);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      if (clearDataModal && !clearDataModal.hidden) { clearDataModal.hidden = true; return; }
+      settingsPanel.hidden = true;
+      closeAllDropdowns(null);
+    }
+  });
+  wireDropdown(transportDD, null, function (v) {
+    if (v !== "epoxy" && v !== "libcurl") return;
+    paintDropdown(transportDD, v, { libcurl: "Libcurl", epoxy: "Epoxy" }, { libcurl: "#6366f1", epoxy: "#0ea5e9" });
+    if (v === settings.transport) return;
+    settings.transport = v;
+    saveSettings();
+    setStatus("Switching transport - reloading...", "pulse");
+    setTimeout(function () { location.reload(); }, 600);
+  });
+  wireDropdown(themeDD, null, function (v) {
+    if (!THEME_NAMES[v]) return;
+    settings.theme = v;
+    saveSettings();
+    applyTheme();
+    paintSettings();
+  });
+  wireDropdown(pageThemeDD, null, function (v) {
+    if (v !== "light" && v !== "dark") return;
+    if (v === settings.pageTheme) { paintSettings(); return; }
+    settings.pageTheme = v;
+    saveSettings();
+    applyPageTheme();
+    paintSettings();
+  });
+  linkToggle.addEventListener("click", function () {
+    settings.openLinksInProxy = !settings.openLinksInProxy;
+    saveSettings();
+    paintLinkToggle();
+  });
+  function openClearDataModal() {
+    if (!clearDataModal) return;
+    clearDataInput.value = "";
+    clearDataStatus.textContent = "";
+    clearDataConfirm.disabled = true;
+    clearDataCancel.disabled = false;
+    clearDataInput.disabled = false;
+    settingsPanel.hidden = true;
+    closeAllDropdowns(null);
+    clearDataModal.hidden = false;
+    setTimeout(function () { try { clearDataInput.focus(); } catch (e) {} }, 50);
+  }
+  function closeClearDataModal() {
+    if (!clearDataModal || clearDataModal.hidden) return;
+    clearDataModal.hidden = true;
+    clearDataInput.value = "";
+    clearDataConfirm.disabled = true;
+  }
+  async function clearProxyCache() {
+    var removed = 0;
+    try {
+      if ("caches" in window) {
+        var names = await caches.keys();
+        for (var i = 0; i < names.length; i++) {
+          try { if (await caches.delete(names[i])) removed++; } catch (e) {}
+        }
+      }
+    } catch (e) {}
+    return removed;
+  }
+  async function clearAllSiteData() {
+    try { localStorage.clear(); } catch (e) {}
+    try { sessionStorage.clear(); } catch (e) {}
+    try {
+      if ("caches" in window) {
+        var ks = await caches.keys();
+        await Promise.all(ks.map(function (k) { return caches.delete(k).catch(function () {}); }));
+      }
+    } catch (e) {}
+    try {
+      if (window.indexedDB && indexedDB.databases) {
+        var dbs = await indexedDB.databases();
+        await Promise.all(dbs.map(function (d) {
+          return new Promise(function (res) {
+            try {
+              var rq = indexedDB.deleteDatabase(d.name);
+              rq.onsuccess = rq.onerror = rq.onblocked = function () { res(); };
+            } catch (e) { res(); }
+          });
+        }));
+      }
+    } catch (e) {}
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+        var regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(function (r) { return r.unregister().catch(function () {}); }));
+      }
+    } catch (e) {}
+    try {
+      document.cookie.split(";").forEach(function (c) {
+        var n = c.split("=")[0].trim();
+        if (n) document.cookie = n + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
+      });
+    } catch (e) {}
+  }
+  if (clearCacheBtn) clearCacheBtn.addEventListener("click", async function () {
+    var orig = clearCacheBtn.textContent;
+    clearCacheBtn.disabled = true;
+    clearCacheBtn.textContent = "Clearing...";
+    try {
+      var n = await clearProxyCache();
+      clearCacheBtn.textContent = n > 0 ? "Cleared " + n + " cache" + (n === 1 ? "" : "s") + " \u2713" : "Nothing cached \u2713";
+    } catch (e) {
+      clearCacheBtn.textContent = "Clear failed";
+    }
+    setTimeout(function () { clearCacheBtn.disabled = false; clearCacheBtn.textContent = orig; }, 1800);
+  });
+  if (clearDataBtn) clearDataBtn.addEventListener("click", openClearDataModal);
+  if (clearDataCancel) clearDataCancel.addEventListener("click", closeClearDataModal);
+  if (clearDataModal) clearDataModal.addEventListener("click", function (e) { if (e.target === clearDataModal) closeClearDataModal(); });
+  if (clearDataInput) {
+    clearDataInput.addEventListener("input", function () {
+      clearDataConfirm.disabled = clearDataInput.value.trim().toLowerCase() !== "yes";
+    });
+    clearDataInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && !clearDataConfirm.disabled) { e.preventDefault(); clearDataConfirm.click(); }
+      if (e.key === "Escape") closeClearDataModal();
+    });
+  }
+  if (clearDataConfirm) clearDataConfirm.addEventListener("click", async function () {
+    if (!clearDataInput || clearDataInput.value.trim().toLowerCase() !== "yes") return;
+    clearDataConfirm.disabled = true;
+    clearDataCancel.disabled = true;
+    clearDataInput.disabled = true;
+    clearDataStatus.textContent = "Clearing everything...";
+    try { await clearAllSiteData(); } catch (e) {}
+    clearDataStatus.textContent = "Cleared. Reloading...";
+    setTimeout(function () { location.reload(); }, 600);
+  });
+  paintSettings();
+  document.addEventListener("keydown", function (e) {
+    var mod = e.ctrlKey || e.metaKey;
+    if (mod && e.key.toLowerCase() === "t") { e.preventDefault(); addTab(); }
+    if (mod && e.key.toLowerCase() === "w") { e.preventDefault(); var t = getActive(); if (t && tabs.length > 1) closeTab(t.id); }
+  });
+  statusEl.style.cursor = "pointer";
+  statusEl.title = "Backend status - click for setup info";
+  statusEl.addEventListener("click", function () {
+    var t = getActive();
+    if (t) { showStartMode(t, true); paintSetupSlot(t); }
+  });
+
+  /* ---- boot ---- */
+  addTab();
+  try { applyPageTheme(); } catch (e) {}
+  try {
+    bootScramjet(false).then(function () { hideLoader(); }, function () { hideLoader(); });
+  } catch (e) { hideLoader(); }
+  // Deep link: joins the boot flight above, so the page waits for the engine
+  // however long connecting takes instead of failing while it is still
+  // starting. The tab keeps its loader until boot really succeeds or fails.
+  var goto = null;
+  try { goto = new URL(location.href).searchParams.get("goto"); } catch (e) {}
+  if (goto) navigateActive(goto);
+  setTimeout(hideLoader, 12000);
+
+  window.proxyBrowser = {
+    addTab: addTab, closeTab: closeTab, switchTab: switchTab,
+    navigate: navigateActive, tabs: tabs, sj: sj, settings: settings,
+    toRealUrl: toRealUrl
+  };
+})();
+</script>
