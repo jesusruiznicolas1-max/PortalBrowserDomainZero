@@ -33,7 +33,7 @@ Stored per-browser in `localStorage` (`proxyBrowser.settings.v1`):
 
 | Piece | File | Notes |
 |---|---|---|
-| Backend | `server.js` | Express + `bootstrap()` from `@mercuryworkshop/proxy-bootstrap`. Serves `/scramjet/*`, `/controller/*`, `/bootstrap-init.js` and the Wisp endpoint `/wisp/`. Serves `index.html` at `/`, root assets, and maps `/src/*` onto the project root for compat with the hosted copy. |
+| Backend | `server.js` | Express + `bootstrap()` from `@mercuryworkshop/proxy-bootstrap`. Forwards the proxy's dynamic routes (`/bootstrap-init.js`, `/sw.js`, `/scram/*`, `/controller/*`, `/clients/*`) and the Wisp endpoint `/wisp/`. Serves `index.html` at `/`, root assets, and maps `/src/*` onto the project root for compat with the hosted copy. The libcurl client comes from the bootstrap; the epoxy client is served from the `@mercuryworkshop/epoxy-transport` dependency, so both Transport options work. |
 | Frontend | `index.html` | The tabbed browser UI (mirror of the generator's `index.html`, kept identical). Calls `initBootstrap()` (provided by the backend), creates one Scramjet `Frame` per tab, navigates with `frame.go(url)`. |
 | Favicon | `favicon.ico`, `apple-touch-icon.png`, `images/icon.jpg` | Globe icon. The HTML references `src/images/icon.jpg` (Perchance serves `src/`; locally `/src/*` is mapped to the project root) with an absolute-URL fallback; `favicon.ico` covers automatic browser requests. |
 | Transport | Wisp | Same-origin `/wisp/`. Private-network destinations are blocked by default. |
@@ -64,7 +64,7 @@ What changed:
 
 - `server.js` no longer boots at import time. It lazily `import()`s
   `@mercuryworkshop/proxy-bootstrap` per-request (cached), only for
-  `/scramjet/*`, `/controller/*`, `/bootstrap-init.js`. Static routes
+  `/scram/*`, `/controller/*`, `/clients/*`, `/bootstrap-init.js`. Static routes
   (`/`, `/images`, favicons) serve without touching the proxy.
 - `server.js` does `export default app` and only calls `listen()` when
   NOT on Vercel (`process.env.VERCEL` unset). Vercel uses the export;
@@ -74,31 +74,64 @@ What changed:
 - `api/index.js` is the Vercel function entry (thin re-export of the app).
 - `vercel.json` rewrites the dynamic paths to `/api/index` and bundles
   the static files the function needs via `includeFiles`.
-- `/health` and `/api/health` return `{ ok: true }` without booting the
-  proxy — hit those first to check the function itself is alive.
+- `/health` and `/api/health` return `{ ok, serverless, wispUrl }`
+  without booting the proxy — hit those first to check the function
+  itself is alive. `/api/wisp-config` (and `/wisp-config`) returns
+  `{ serverless, wispUrl, defaults }` for the UI boot probe.
 
 Steps:
 
 1. Push this folder, import into Vercel with **Root Directory = `src/`**
    (or wherever `package.json` + `vercel.json` live).
-2. Redeploy. Open `https://<your-app>.vercel.app/api/health` — you
+2. Vercel runs the build command automatically
+   (`vercel.json` → `npm run vercel-build` → `scripts/warm.js`), which
+   downloads the exact Scramjet/controller/utils/transport files into
+   `vendor/` at BUILD time. Runtime on serverless is read-only, so
+   proxy-bootstrap (which downloads to `dist/.downloads` on first
+   request) could never boot there — the function instead serves the
+   prebuilt `vendor/` files with the same URL shapes
+   (`/bootstrap-init.js`, `/sw.js`, `/scram/*`, `/controller/*`,
+   `/clients/*`). Do not commit `vendor/` (add it to `.gitignore` in
+   your own repo); the build regenerates it every deploy.
+3. Redeploy. Open `https://<your-app>.vercel.app/api/health` — you
    should see `{"ok":true,...}`. If that 500s, check Vercel Dashboard →
    Project → Deployments → Functions → Logs for the real stack trace.
-3. Open `/` — the browser UI loads as static hosting.
+4. Open `/` — the browser UI loads. The engine boots from the
+   same-origin `vendor/` assets and connects Wisp externally (see
+   below). Confirm with the status pill: `Scramjet ready - Libcurl via
+   wisp.mercurywork.shop/wisp/`.
 
-> **Limitation you should know:** Vercel serverless functions cannot
-> hold the persistent WebSocket upgrade that **Wisp (`/wisp/`)** needs,
-> so live page proxying will NOT work on Vercel even after the 500 is
-> fixed — `/wisp*` intentionally returns `426` with this explanation.
-> For working proxying, deploy the same code to a long-lived Node host
-> (Render, Railway, Fly.io: `npm install && npm start`) and optionally
-> point your Vercel UI at it.
+> **How Vercel works now:** Vercel serverless functions cannot hold the
+> persistent WebSocket upgrade that **same-origin Wisp (`/wisp/`)**
+> needs, so same-origin `/wisp*` intentionally returns `426`. The UI
+> detects this (via `/api/health` → `serverless: true`, plus a
+> `.vercel.app` hostname heuristic) and connects its Libcurl/Epoxy
+> transport to an **external Wisp server** instead. Scramjet assets
+> (`/sw.js`, `/scram/*`, `/controller/*`, `/clients/*`,
+> `/bootstrap-init.js`) are plain GETs and work fine on Vercel.
+>
+> Wisp choice order: `?wisp=` query param → **Settings → Wisp server**
+> → `WISP_URL` env var on Vercel → same-origin (skipped when
+> serverless) → public fallbacks (`wss://wisp.mercurywork.shop/wisp/`,
+> `wss://anura.pro/wisp/`). Auto mode WS-probes each candidate and
+> uses the first reachable one; the status pill and error details show
+> which endpoint is in use.
+>
+> For production, run your own long-lived Wisp host (Render, Railway,
+> Fly.io: `npm install && npm start`) and set `WISP_URL` on Vercel to
+> `wss://your-host/wisp/` — more reliable and private than the public
+> fallbacks. Public servers can be slow, rate-limited, or block some
+> sites.
 
 ## Troubleshooting
 
 - **"Node backend required"** — you opened the HTML file directly or on a
   host without the Node server. Run `node server.js` and use
   `http://localhost:3030/`.
+- **"Vercel mode: connecting through external Wisp"** — normal on
+  Vercel. Auto mode tries public Wisp servers; if they are down, paste
+  your own `wss://…/wisp/` in Settings → Wisp server (or `?wisp=…`, or
+  `WISP_URL` on Vercel) and reload.
 - **Blank page after navigation** — check the terminal for Wisp errors and
   the browser console for service-worker errors. HTTPS (or localhost) is required.
 - **Deep links (`/?goto=https://example.com`)** — the tab waits for the
@@ -107,3 +140,15 @@ Steps:
   error, the backend really is unreachable; check the server terminal.
 - **Private IP blocked** — intentional. The proxy refuses RFC1918 / loopback
   destinations to prevent SSRF against your LAN.
+- **"Cannot GET /~/sj/..."** — this was the first-visit race where the
+  service worker wasn't controlling the page yet, so the frame's request
+  reached Express instead of the worker. The client now waits for worker
+  control before navigating (up to 8s, and SW registration + scripts boot
+  in parallel with the Wisp probe so the worker gets a head start), the
+  server answers those stray requests with a self-retrying placeholder
+  (up to ~24s instead of a raw 404, and it clears its retry counter when
+  it gives up so the next attempt starts fresh), and the UI auto-retries
+  frame.go() up to 5 times plus heals on late controllerchange — so you
+  should no longer see "The page missed the proxy worker while it was
+  starting" on first load. Any leftover case still routes to the error
+  screen with a working retry button.

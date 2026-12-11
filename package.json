@@ -6,14 +6,17 @@
   "main": "server.js",
   "scripts": {
     "dev": "node server.js",
-    "start": "node server.js"
+    "start": "node server.js",
+    "vercel-build": "node scripts/warm.js"
   },
   "license": "AGPL-3.0-only",
   "engines": {
     "node": ">=18.x"
   },
   "dependencies": {
+    "@mercuryworkshop/epoxy-transport": "latest",
     "@mercuryworkshop/proxy-bootstrap": "latest",
+    "@mercuryworkshop/proxy-transports": "latest",
     "express": "^4.21.2"
   },
   "devDependencies": {

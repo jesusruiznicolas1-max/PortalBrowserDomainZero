@@ -230,9 +230,10 @@
   .tab .tlabel { overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
   .tab .x {
     border: none; background: transparent; color: inherit; opacity: .6;
-    border-radius: 6px; cursor: pointer; font-size: 14px; line-height: 1;
-    padding: 2px 6px;
+    border-radius: 6px; cursor: pointer;
+    padding: 4px; display: inline-flex; align-items: center; justify-content: center; flex: none;
   }
+  .tab .x svg { width: 11px; height: 11px; display: block; }
   .tab .x:hover { background: rgba(255,255,255,.12); opacity: 1; }
   .tab { cursor: grab; }
   #tabList.tab-dragging, #tabList.tab-dragging .tab { cursor: grabbing; }
@@ -429,7 +430,8 @@
   .dd-btn:hover { border-color: var(--accent); }
   .dd-dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
   .dd-label { flex: 1; text-align: left; }
-  .dd-caret { color: var(--muted); font-size: 11px; }
+  .dd-caret { color: var(--muted); display: inline-flex; align-items: center; }
+  .dd-caret svg { width: 10px; height: 10px; display: block; }
   .dd-list {
     position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 2;
     background: var(--panel); border: 1px solid var(--line2); border-radius: 10px;
@@ -463,6 +465,12 @@
   .sbtn.danger:hover:not(:disabled) { background: #b91c1c; border-color: #b91c1c; }
   .sbtn:disabled { opacity: .45; cursor: default; }
   #clearCacheBtn, #clearDataBtn { width: 100%; }
+  #wispInput {
+    width: 100%; background: var(--surface); border: 1px solid var(--surface-line); color: var(--text);
+    border-radius: 10px; padding: 9px 12px; font-size: 13px; outline: none;
+  }
+  #wispInput:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+  #wispStatus { word-break: break-all; }
   /* ---- clear-data confirm modal ---- */
   #clearDataModal {
     position: fixed; inset: 0; z-index: 900;
@@ -541,7 +549,7 @@
   <div class="srow">
     <label>Transport</label>
     <div class="dd" id="transportDD">
-      <button class="dd-btn" type="button"><span class="dd-dot"></span><span class="dd-label"></span><span class="dd-caret">▾</span></button>
+      <button class="dd-btn" type="button"><span class="dd-dot"></span><span class="dd-label"></span><span class="dd-caret"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l4 4 4-4"/></svg></span></button>
       <div class="dd-list" hidden>
         <button class="dd-opt" type="button" data-v="libcurl"><span class="dd-dot" style="background:#6366f1"></span><span>Libcurl</span><span class="def">Default</span></button>
         <button class="dd-opt" type="button" data-v="epoxy"><span class="dd-dot" style="background:#0ea5e9"></span><span>Epoxy</span></button>
@@ -550,9 +558,15 @@
     <p class="snote">Switching transport reloads the page to reconnect.</p>
   </div>
   <div class="srow">
+    <label>Wisp server</label>
+    <input id="wispInput" type="text" placeholder="Auto (recommended)" autocomplete="off" spellcheck="false" aria-label="Wisp server URL">
+    <p class="snote">Auto tries this site first, then public servers. Paste a custom <b>wss://…/wisp/</b> to force it. Empty = auto. Applies on reload.</p>
+    <p class="snote" id="wispStatus"></p>
+  </div>
+  <div class="srow">
     <label>Page theme</label>
     <div class="dd" id="pageThemeDD">
-      <button class="dd-btn" type="button"><span class="dd-dot"></span><span class="dd-label"></span><span class="dd-caret">▾</span></button>
+      <button class="dd-btn" type="button"><span class="dd-dot"></span><span class="dd-label"></span><span class="dd-caret"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l4 4 4-4"/></svg></span></button>
       <div class="dd-list" hidden>
         <button class="dd-opt" type="button" data-v="dark"><span class="dd-dot" style="background:#1e293b"></span><span>Dark mode</span><span class="def">Default</span></button>
         <button class="dd-opt" type="button" data-v="light"><span class="dd-dot" style="background:#e8edf7"></span><span>Light mode</span></button>
@@ -563,7 +577,7 @@
   <div class="srow">
     <label>Theme</label>
     <div class="dd" id="themeDD">
-      <button class="dd-btn" type="button"><span class="dd-dot"></span><span class="dd-label"></span><span class="dd-caret">▾</span></button>
+      <button class="dd-btn" type="button"><span class="dd-dot"></span><span class="dd-label"></span><span class="dd-caret"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l4 4 4-4"/></svg></span></button>
       <div class="dd-list" hidden>
         <button class="dd-opt" type="button" data-v="slate"><span class="dd-dot" style="background:#6366f1"></span><span>Slate Indigo</span><span class="def">Default</span></button>
         <button class="dd-opt" type="button" data-v="ocean"><span class="dd-dot" style="background:#0ea5e9"></span><span>Ocean Blue</span></button>
@@ -636,11 +650,21 @@
   var clearDataStatus = document.getElementById("clearDataStatus");
 
   var SETTINGS_KEY = "proxyBrowser.settings.v1";
-  var settings = { transport: "libcurl", theme: "slate", pageTheme: "dark", openLinksInProxy: true };
+  var PUBLIC_WISP_FALLBACKS = [
+    "wss://wisp.mercurywork.shop/wisp/",
+    "wss://anura.pro/wisp/"
+  ];
+  var settings = { transport: "libcurl", theme: "slate", pageTheme: "dark", openLinksInProxy: true, wispUrl: "" };
   try {
     var savedSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
     for (var sk in settings) if (savedSettings[sk] !== undefined) settings[sk] = savedSettings[sk];
   } catch (e) {}
+  try {
+    var qWisp = new URL(location.href).searchParams.get("wisp");
+    if (qWisp) settings.wispUrl = qWisp;
+  } catch (e) {}
+  if (typeof settings.wispUrl !== "string") settings.wispUrl = "";
+  settings.wispUrl = settings.wispUrl.trim();
   if (settings.transport !== "epoxy" && settings.transport !== "libcurl") settings.transport = "libcurl";
   if (settings.theme !== "slate" && settings.theme !== "ocean" && settings.theme !== "emerald" && settings.theme !== "crimson") settings.theme = "slate";
   if (settings.pageTheme !== "light" && settings.pageTheme !== "dark") settings.pageTheme = "dark";
@@ -665,8 +689,65 @@
   var tabs = [];
   var activeId = null;
   var tabSeq = 0;
-  var sj = { ready: false, controller: null, bootError: null, bootPromise: null };
+  var sj = { ready: false, controller: null, bootError: null, bootPromise: null, serverless: false, wispUrl: null, usingExternal: false, serverWispUrl: null };
   var SEARCH = "https://www.google.com/search?q=";
+
+  function normalizeWispUrl(raw) {
+    var s = (raw || "").trim();
+    if (!s) return null;
+    if (!/^[a-zA-Z][a-zA-Z\d+\-.]*:\/\//.test(s)) {
+      s = (location.protocol === "https:" ? "wss://" : "ws://") + s;
+    }
+    try {
+      var u = new URL(s);
+      if (u.protocol !== "ws:" && u.protocol !== "wss:") return null;
+      if (location.protocol === "https:" && u.protocol === "ws:") u.protocol = "wss:";
+      if (u.pathname === "/" || u.pathname === "") u.pathname = "/wisp/";
+      return u.toString();
+    } catch (e) { return null; }
+  }
+  function shortWispLabel(url) {
+    try {
+      var u = new URL(url);
+      return u.host + u.pathname;
+    } catch (e) { return String(url); }
+  }
+  function isExternalWisp(url) {
+    try { return new URL(url).host !== location.host; }
+    catch (e) { return true; }
+  }
+  function sameOriginWisp(cfg) {
+    try { return (location.protocol === "https:" ? "wss:" : "ws:") + "//" + location.host + cfg.wispPath; }
+    catch (e) { return null; }
+  }
+  function dedupeUrls(list) {
+    var seen = {}, out = [];
+    for (var i = 0; i < list.length; i++) {
+      var u = list[i];
+      if (!u || seen[u]) continue;
+      seen[u] = 1;
+      out.push(u);
+    }
+    return out;
+  }
+  function testWispUrl(url, ms) {
+    return new Promise(function (resolve) {
+      var done = false, ws = null, timer = null;
+      function finish(ok) {
+        if (done) return;
+        done = true;
+        try { clearTimeout(timer); } catch (e) {}
+        try { if (ws) ws.close(); } catch (e) {}
+        resolve(ok);
+      }
+      try { ws = new WebSocket(url); }
+      catch (e) { resolve(false); return; }
+      timer = setTimeout(function () { finish(false); }, ms || 4000);
+      ws.onopen = function () { finish(true); };
+      ws.onerror = function () { finish(false); };
+      ws.onclose = function () { finish(false); };
+    });
+  }
 
   function setStatus(text, cls) {
     statusEl.textContent = text;
@@ -703,8 +784,8 @@
     return "<div class=\"startWrap\">" +
       "<div class=\"globe\"><svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><circle cx=\"8\" cy=\"8\" r=\"6.2\"/><path d=\"M1.8 8h12.4M8 1.8c-3.6 3.4-3.6 9 0 12.4M8 1.8c3.6 3.4 3.6 9 0 12.4\"/></svg></div>" +
       "<h1>Browser</h1>" +
-      "<p class=\"sub\">Pages load through the local Scramjet browser and Wisp connection.</p>" +
-      "<p class=\"sub2\">Run this site with Node.js on localhost or HTTPS. The proxy blocks private-network destinations.</p>" +
+      "<p class=\"sub\">Pages load through the Scramjet engine and a Wisp connection.</p>" +
+      "<p class=\"sub2\">On Vercel the engine connects through an external Wisp server (Settings &gt; Wisp server). The proxy blocks private-network destinations.</p>" +
       "<form id=\"quickForm\" autocomplete=\"off\" spellcheck=\"false\">" +
         "<input id=\"quickInput\" type=\"text\" placeholder=\"https://example.com\" aria-label=\"Quick navigation\">" +
         "<button id=\"quickGo\" type=\"submit\">Go</button>" +
@@ -721,16 +802,34 @@
   function setupPanelHTML() {
     var origin = location.origin;
     var isLocal = /^(http:\/\/localhost(:\d+)?|http:\/\/127\.0\.0\.1(:\d+)?)$/.test(origin);
-    var headline = sj.ready ? "Scramjet engine ready."
-      : isLocal ? "Backend not detected on this port."
-      : "Node backend required for proxying.";
-    var body = sj.ready
-      ? "<p>Connected to the local Wisp endpoint. Navigate with the address bar above.</p>"
-      : "<p>You are viewing the UI without its Node.js backend, so pages cannot be proxied yet. " +
+    var headline, body;
+    if (sj.ready) {
+      headline = "Scramjet engine ready.";
+      body = "<p>Connected" + (sj.wispUrl ? " via <b>" + esc(shortWispLabel(sj.wispUrl)) + "</b>" : "") + ". Navigate with the address bar above.</p>";
+      if (sj.usingExternal) body += "<p>External Wisp mode (Vercel-friendly): traffic goes through the configured Wisp server.</p>";
+      else body += "<p>Connected to the same-origin Wisp endpoint.</p>";
+    } else if (sj.serverless) {
+      headline = "Vercel mode: connecting through external Wisp.";
+      body = "<p>This deployment has no persistent WebSocket backend, so live proxying uses an <b>external Wisp server</b>. " +
+        "Auto mode tries public servers; you can also paste your own <b>wss://…/wisp/</b> in Settings &gt; Wisp server, " +
+        "pass <b>?wisp=wss://…</b>, or set a <b>WISP_URL</b> env var on Vercel.</p>" +
+        (sj.bootError ? "<p>Last attempt: " + esc(sj.bootError) + "</p>" : "") +
+        "<p>HTTPS is required for the service worker.</p>";
+    } else if (isLocal) {
+      headline = "Backend not detected on this port.";
+      body = "<p>You are viewing the UI without its Node.js backend, so pages cannot be proxied yet. " +
         "Run the bundled server, then open the printed localhost URL:</p>" +
         "<pre>npm install\nnpm run dev   # -&gt; http://localhost:3030/</pre>" +
         "<p>Server files ship with this project (<b>server.js</b> + <b>package.json</b>, UI is " +
         "<b>index.html</b> in the same folder). HTTPS or localhost is required for the service worker.</p>";
+    } else {
+      headline = "Node backend required for proxying.";
+      body = "<p>You are viewing the UI without its Node.js backend, so pages cannot be proxied yet. " +
+        "Run the bundled server, then open the printed localhost URL:</p>" +
+        "<pre>npm install\nnpm run dev   # -&gt; http://localhost:3030/</pre>" +
+        "<p>Server files ship with this project (<b>server.js</b> + <b>package.json</b>, UI is " +
+        "<b>index.html</b> in the same folder). HTTPS or localhost is required for the service worker.</p>";
+    }
     return "<div id=\"setupPanel\"><h3>" + esc(headline) + "</h3>" + body +
       "<div class=\"row\">" +
         "<button class=\"sbtn\" id=\"dlServerBtn\" type=\"button\">Download server.js</button>" +
@@ -1111,7 +1210,7 @@
         }
         var lab = document.createElement("span"); lab.className = "tlabel"; lab.textContent = t.title || "New Tab";
         lab.title = t.url || "New Tab";
-        var x = document.createElement("button"); x.className = "x"; x.textContent = "×"; x.title = "Close tab";
+        var x = document.createElement("button"); x.className = "x"; x.title = "Close tab"; x.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
         x.addEventListener("click", function (e) { e.stopPropagation(); closeTab(t.id); });
         d.appendChild(icon); d.appendChild(lab); d.appendChild(x);
         d.addEventListener("click", function () {
@@ -1243,7 +1342,10 @@
     lines.push("URL: " + (tab.url || "(none)"));
     lines.push("Time: " + new Date().toISOString());
     lines.push("Backend: " + (sj.ready ? "connected (Scramjet ready)" : "not connected (" + (sj.bootError || "no backend") + ")"));
-    lines.push("Wisp endpoint: " + (sj.ready ? "same-origin /wisp/" : "unavailable"));
+    lines.push("Wisp endpoint: " + (sj.wispUrl || (sj.ready ? "same-origin /wisp/" : "unavailable")) + (sj.usingExternal ? " (external)" : ""));
+    if (sj.serverless) {
+      lines.push("Mode: Vercel serverless (external Wisp). Change via Settings > Wisp server or ?wisp=.");
+    }
     if (err) {
       var em = (err && err.message) ? String(err.message) : String(err);
       var en = (err && err.name) ? String(err.name) : "";
@@ -1251,9 +1353,16 @@
       if (err && err.stack) { lines.push(""); lines.push(String(err.stack).slice(0, 2000)); }
     }
     if (!sj.ready) {
+      if (sj.serverless) {
+        lines.push("");
+        lines.push("Hint: auto mode tries public Wisp servers. If they are down,");
+        lines.push("paste your own wss://.../wisp/ in Settings > Wisp server,");
+        lines.push("or deploy your own Wisp host and set WISP_URL on Vercel.");
+      } else {
       lines.push("");
       lines.push("Hint: run the bundled server (npm install && npm run dev),");
       lines.push("then open http://localhost:3030/ over HTTP on localhost or via HTTPS.");
+      }
     }
     return lines.join("\n");
   }
@@ -1426,6 +1535,7 @@
     var box = tab.el.querySelector(".errWrap");
     var retryBtn = box ? box.querySelector('[data-act="retry"]') : null;
     if (retryBtn) { retryBtn.disabled = true; retryBtn.textContent = "Retrying..."; }
+    tab._swAutoRetry = 0;
     function go() { navigateTab(tab, tab.url || ""); }
     if (!sj.ready) { bootScramjet(true).then(go, go); }
     else { go(); }
@@ -1436,24 +1546,84 @@
   // frame.go() resolves normally for these, so detect the page content on
   // every iframe load and route it to our error screen instead.
   var SW_ERR_PREFIX = "Internal Service Worker Error:";
+  // How many times a "missed the proxy worker" navigation is retried
+  // automatically (via frame.go) before surfacing the error screen.
+  var SW_MISS_MAX_RETRIES = 5;
+  var SW_MISS_RETRY_DELAY = 900;
+  function scheduleSwMissRetry(tab, txt) {
+    tab._swAutoRetry = (tab._swAutoRetry || 0) + 1;
+    if (tab._swAutoRetry > SW_MISS_MAX_RETRIES) {
+      tab._swAutoRetry = 0;
+      console.error("proxy frame missed service worker (Cannot GET):", txt.slice(0, 300));
+      showError(tab, {
+        message: "The page missed the proxy worker while it was starting. Try again — it usually loads on retry.",
+        details: errorDetails(tab, { message: txt.slice(0, 600) })
+      });
+      return;
+    }
+    console.warn("proxy frame missed service worker, auto-retry " + tab._swAutoRetry + "/" + SW_MISS_MAX_RETRIES);
+    setPageMode(tab, "page");
+    showTabLoader(tab);
+    var attempt = tab._swAutoRetry;
+    var curUrl = tab.url;
+    setTimeout(function () {
+      if (!tab.el || !tab.el.parentNode) return;
+      if (!curUrl || tab.url !== curUrl) return;
+      function doGo() {
+        ensureFrame(tab).then(function () {
+          return tab.frameObj.go(curUrl);
+        }).catch(function (err) {
+          console.error("auto-retry frame.go failed:", err);
+        });
+      }
+      if (!sj.ready || !sj.controller) {
+        bootScramjet(true).then(doGo, function () {});
+        return;
+      }
+      doGo();
+    }, SW_MISS_RETRY_DELAY * attempt);
+  }
   function checkServiceWorkerError(tab) {
     if (!tab || !tab.url) return;
     var doc = null;
     try { doc = tab.iframe.contentDocument; } catch (e) { return; }
     if (!doc || !doc.body) return;
+    // The server's /~/ fallback page reloads itself until the service
+    // worker takes over — not an error, keep the loader while it heals.
+    try {
+      if (doc.body.hasAttribute("data-sw-retry") || doc.querySelector("[data-sw-retry]") || doc.title === "Proxy worker starting...") {
+        showTabLoader(tab);
+        return;
+      }
+    } catch (e) {}
     var ct = "";
     try { ct = doc.contentType || ""; } catch (e) {}
     var txt = "";
     try { txt = doc.body.innerText || ""; } catch (e) { return; }
     txt = txt.replace(/^\s+/, "");
-    if (txt.indexOf(SW_ERR_PREFIX) !== 0) return;
-    if (ct && ct.indexOf("html") !== -1) return;
-    var raw = txt.slice(SW_ERR_PREFIX.length).trim() || "Unknown service worker error";
-    console.error("service worker error page:", raw);
-    showError(tab, {
-      message: "The site can't be reached. Check the address and your connection, then try again.",
-      details: errorDetails(tab, { message: raw })
-    });
+    if (txt.indexOf(SW_ERR_PREFIX) === 0) {
+      if (ct && ct.indexOf("html") !== -1) return;
+      var raw = txt.slice(SW_ERR_PREFIX.length).trim() || "Unknown service worker error";
+      console.error("service worker error page:", raw);
+      showError(tab, {
+        message: "The site can't be reached. Check the address and your connection, then try again.",
+        details: errorDetails(tab, { message: raw })
+      });
+      return;
+    }
+    // A /~/sj/... request that reached the network instead of the service
+    // worker (first-visit race, SW update, or a native new-tab open) comes
+    // back as Express's "Cannot GET /~/sj/...". Retry automatically a few
+    // times first (the worker usually takes control within a second or two);
+    // only route to the error screen if the retries give up, instead of
+    // showing raw server text.
+    if (txt.indexOf("Cannot GET") !== -1 && txt.indexOf("/~/") !== -1) {
+      scheduleSwMissRetry(tab, txt);
+      return;
+    }
+    // A real page loaded (not a placeholder, not an error): fresh budget for
+    // the next navigation's miss retries.
+    tab._swAutoRetry = 0;
   }
 
   function navigateTab(tab, raw) {
@@ -1462,6 +1632,7 @@
     tab.url = url;
     tab.favUrl = null;
     tab.customTitle = false;
+    tab._swAutoRetry = 0;
     if (tab.id === activeId) urlInput.value = url;
     tab.title = "Loading...";
     renderTabs();
@@ -1529,9 +1700,11 @@
     try {
       var u = new URL(abs);
       if (u.origin === location.origin) {
-        var m = u.pathname.match(/\/~\/sj\/[^\/]+\/(.+)/);
+        // Scramjet encodes as /~/sj/<controllerId>/<frameId>/<encodedUrl>.
+        var m = u.pathname.match(/\/~\/sj\/(?:[^\/]+\/)+(.+)/);
         if (m) {
-          var dec = decodeURIComponent(m[1]);
+          var dec = "";
+          try { dec = decodeURIComponent(m[1]); } catch (e) { return null; }
           if (/^[a-zA-Z][a-zA-Z\d+\-.]*:\/\//.test(dec)) {
             if (u.search && dec.indexOf("?") === -1) dec += u.search;
             if (u.hash && dec.indexOf("#") === -1) dec += u.hash;
@@ -1915,7 +2088,8 @@
     function useController(controller) {
       sj.controller = controller;
       sj.ready = true;
-      setStatus("Scramjet ready - " + (settings.transport === "epoxy" ? "Epoxy" : "Libcurl"), "ok");
+      setStatus("Scramjet ready - " + (settings.transport === "epoxy" ? "Epoxy" : "Libcurl") + (sj.usingExternal && sj.wispUrl ? " via " + shortWispLabel(sj.wispUrl) : ""), "ok");
+      try { if (typeof paintWisp === "function") paintWisp(); } catch (e) {}
       // Recover tabs stuck on the error screen from an earlier failed boot.
       // Tabs with a pending navigateTab waiter (tab._waitingBoot) navigate
       // themselves when the shared flight settles, so skip them here to
@@ -1925,6 +2099,7 @@
         var errBox = null;
         try { errBox = tab.el.querySelector(".errWrap"); } catch (e) {}
         if (!errBox || errBox.hidden) return;
+        tab._swAutoRetry = 0;
         setPageMode(tab, "page");
         showTabLoader(tab);
         ensureFrame(tab).then(function () {
@@ -1936,7 +2111,9 @@
     function noBackend(message) {
       sj.ready = false;
       sj.bootError = message || "bootstrap-init.js missing (no Node backend)";
-      setStatus("Node backend required", "bad");
+      if (sj.serverless) setStatus("Wisp connection failed", "bad");
+      else setStatus("Node backend required", "bad");
+      try { if (typeof paintWisp === "function") paintWisp(); } catch (e) {}
       tabs.forEach(function (tab) { paintSetupSlot(tab); });
       return Promise.resolve();
     }
@@ -1963,7 +2140,7 @@
       if (!r.ok) throw new Error("backend not detected (HTTP " + r.status + ")");
       return r.text();
     }).then(function (text) {
-      var m = text.match(/init\((\{[^}]*\})\)/);
+      var m = text.match(/init\((\{[\s\S]*\})\)/);
       if (!m) throw new Error("could not parse bootstrap config");
       return JSON.parse(m[1]);
     }).catch(function (err) {
@@ -1971,6 +2148,84 @@
       throw err;
     });
     return bootstrapCfgPromise;
+  }
+
+  // Serverless probe: /api/health reports {serverless, wispUrl}. Cached for
+  // the session. Falls back to /health, then to a hostname heuristic.
+  var serverCfgCache = null;
+  var serverCfgPromise = null;
+  function getServerCfg() {
+    if (serverCfgCache) return Promise.resolve(serverCfgCache);
+    if (serverCfgPromise) return serverCfgPromise;
+    serverCfgPromise = fetchServerCfg().then(function (v) {
+      serverCfgCache = v;
+      return v;
+    }).catch(function () {
+      var v = { serverless: false, wispUrl: null };
+      try { if (/\.vercel\.app$/i.test(location.hostname)) v.serverless = true; } catch (e) {}
+      serverCfgCache = v;
+      return v;
+    });
+    return serverCfgPromise;
+  }
+  function fetchServerCfg() {
+    function withTimeout(p, ms) {
+      return new Promise(function (resolve, reject) {
+        var t = setTimeout(function () { reject(new Error("timeout")); }, ms || 5000);
+        p.then(function (v) { clearTimeout(t); resolve(v); }, function (e) { clearTimeout(t); reject(e); });
+      });
+    }
+    function readHealth(url) {
+      return withTimeout(fetch(url), 5000).then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      }).then(function (j) {
+        var out = { serverless: !!(j && j.serverless), wispUrl: null };
+        if (j && typeof j.wispUrl === "string" && j.wispUrl.trim()) {
+          out.wispUrl = normalizeWispUrl(j.wispUrl) || j.wispUrl.trim();
+        }
+        try {
+          if (j && j.defaults && typeof j.defaults.length === "number" && !out.serverless) {
+            // Server defaults are informational only; the UI keeps its own list.
+          }
+        } catch (e) {}
+        return out;
+      });
+    }
+    return readHealth("/api/health").catch(function () { return readHealth("/health"); }).catch(function () {
+      var v = { serverless: false, wispUrl: null };
+      try { if (/\.vercel\.app$/i.test(location.hostname)) v.serverless = true; } catch (e) {}
+      return v;
+    });
+  }
+
+  // Ordered Wisp choice. Priority: explicit Settings/?wisp= > server
+  // WISP_URL > same-origin (skipped on serverless) > public fallbacks.
+  // Explicit choice is used as-is; otherwise candidates are WS-probed in
+  // order and the first reachable one wins.
+  function resolveWispChoice(cfg, scfg) {
+    var custom = normalizeWispUrl(settings.wispUrl);
+    if (custom) return Promise.resolve({ url: custom, usingExternal: isExternalWisp(custom), custom: true });
+    var same = sameOriginWisp(cfg);
+    var cands = [];
+    if (scfg && scfg.wispUrl) cands.push(scfg.wispUrl);
+    if (!(scfg && scfg.serverless) && same) cands.push(same);
+    for (var i = 0; i < PUBLIC_WISP_FALLBACKS.length; i++) cands.push(PUBLIC_WISP_FALLBACKS[i]);
+    cands = dedupeUrls(cands);
+    if (!cands.length) return Promise.resolve({ url: same, usingExternal: false });
+    var idx = 0;
+    function tryNext() {
+      if (idx >= cands.length) {
+        var fb = cands[0];
+        return Promise.resolve({ url: fb, usingExternal: isExternalWisp(fb) });
+      }
+      var u = cands[idx++];
+      return testWispUrl(u, 4000).then(function (ok) {
+        if (ok) return { url: u, usingExternal: isExternalWisp(u) };
+        return tryNext();
+      });
+    }
+    return tryNext();
   }
 
   function loadScriptFile(url) {
@@ -2007,37 +2262,114 @@
         }
         if (registration.waiting) {
           return new Promise(function (resolve) {
-            navigator.serviceWorker.addEventListener("controllerchange", function () {
-              resolve(navigator.serviceWorker.controller);
-            }, { once: true });
+            var settled = false;
+            function done() {
+              if (!settled) { settled = true; resolve(navigator.serviceWorker.controller); }
+            }
+            try {
+              navigator.serviceWorker.addEventListener("controllerchange", done, { once: true });
+            } catch (e) {}
+            setTimeout(done, 5000);
           });
         }
         throw new Error("No service worker found in registration");
+      }).then(function (active) {
+        // The worker can be active but not yet controlling this page
+        // (first visit). A /~/sj/... iframe navigation before control
+        // bypasses the worker, hits Express, and renders as
+        // "Cannot GET /~/sj/...". Wait for control first (cold installs
+        // can take several seconds while the worker script downloads).
+        if (navigator.serviceWorker.controller) return active;
+        return new Promise(function (resolve) {
+          var settled = false;
+          function done() { if (!settled) { settled = true; resolve(active); } }
+          try {
+            navigator.serviceWorker.addEventListener("controllerchange", done, { once: true });
+          } catch (e) {}
+          setTimeout(function () {
+            if (!navigator.serviceWorker.controller) {
+              try { console.warn("proxy worker not controlling yet, continuing anyway (auto-retry will heal)"); } catch (x) {}
+            }
+            done();
+          }, 8000);
+        });
       });
     });
   }
 
+  // If the worker takes control late (after we already navigated and hit
+  // the "missed the proxy worker" path), retry those error tabs
+  // automatically so the user never has to click "Try again".
+  function healMissedWorkerTabs() {
+    tabs.forEach(function (tab) {
+      try {
+        if (!tab.url || tab.startMode) return;
+        var box = tab.el.querySelector(".errWrap");
+        if (!box || box.hidden) return;
+        var msgEl = box.querySelector(".errMsg");
+        var msg = msgEl ? (msgEl.textContent || "") : "";
+        if (msg.indexOf("missed the proxy worker") === -1) return;
+        tab._swAutoRetry = 0;
+        setPageMode(tab, "page");
+        showTabLoader(tab);
+        ensureFrame(tab).then(function () {
+          return tab.frameObj.go(tab.url);
+        }).catch(function (e) { console.error(e); });
+      } catch (e) {}
+    });
+  }
+  var _lateControlArmed = false;
+  function armLateControlHeal() {
+    if (_lateControlArmed) return;
+    _lateControlArmed = true;
+    try {
+      if (!("serviceWorker" in navigator)) return;
+      navigator.serviceWorker.addEventListener("controllerchange", function () {
+        setTimeout(healMissedWorkerTabs, 300);
+      });
+    } catch (e) {}
+  }
+
   function bootWithTransport(choice) {
     if (!("serviceWorker" in navigator)) return Promise.reject(new Error("service workers not supported"));
-    return getBootstrapConfig().then(function (cfg) {
-      return registerSw(cfg.swPath).then(function (sw) {
-        return loadScriptFile(cfg.scramjetBundlePath)
-          .then(function () { return loadScriptFile(cfg.scramjetControllerApiPath); })
-          .then(function () { return loadScriptFile(cfg.scramjetUtilsBundlePath); })
-          .then(function () {
-            var wisp = (location.protocol === "https:" ? "wss:" : "ws:") + "//" + location.host + cfg.wispPath;
-            var transport;
-            if (choice === "epoxy") {
-              return loadScriptFile(cfg.epoxyClientPath).then(function () {
-                transport = new window.EpoxyTransport.EpoxyClient({ wisp: wisp });
-                return finishController(sw, cfg, transport);
-              });
-            }
-            return loadScriptFile(cfg.libcurlClientPath).then(function () {
-              transport = new window.LibcurlTransport.LibcurlClient({ wisp: wisp });
-              return finishController(sw, cfg, transport);
-            });
-          });
+    return Promise.all([
+      getBootstrapConfig(),
+      getServerCfg().catch(function () { return { serverless: false, wispUrl: null }; })
+    ]).then(function (arr) {
+      var cfg = arr[0];
+      var scfg = arr[1] || { serverless: false, wispUrl: null };
+      sj.serverless = !!scfg.serverless;
+      sj.serverWispUrl = scfg.wispUrl || null;
+      try { tabs.forEach(function (tab) { paintSetupSlot(tab); }); } catch (e) {}
+      try { if (typeof paintWisp === "function") paintWisp(); } catch (e) {}
+      // Start the service-worker registration + core Scramjet scripts
+      // immediately, in parallel with the Wisp probe. The probe can take
+      // seconds (up to 4s per candidate); starting the worker now gives it
+      // that whole window to install/activate and take control, instead of
+      // only starting after the probe finishes (which caused the
+      // first-navigation "Cannot GET /~/sj/..." race).
+      var swPromise = registerSw(cfg.swPath);
+      var coreScriptsPromise = loadScriptFile(cfg.scramjetBundlePath)
+        .then(function () { return loadScriptFile(cfg.scramjetControllerApiPath); })
+        .then(function () { return loadScriptFile(cfg.scramjetUtilsBundlePath); });
+      var wispPromise = resolveWispChoice(cfg, scfg);
+      return Promise.all([wispPromise, swPromise, coreScriptsPromise]).then(function (results) {
+        var picked = results[0];
+        var sw = results[1];
+        var wisp = picked.url;
+        sj.wispUrl = wisp;
+        sj.usingExternal = !!picked.usingExternal;
+        try { if (typeof paintWisp === "function") paintWisp(); } catch (e) {}
+        var transportScript = (choice === "epoxy") ? cfg.epoxyClientPath : cfg.libcurlClientPath;
+        return loadScriptFile(transportScript).then(function () {
+          var transport;
+          if (choice === "epoxy") {
+            transport = new window.EpoxyTransport.EpoxyClient({ wisp: wisp });
+          } else {
+            transport = new window.LibcurlTransport.LibcurlClient({ wisp: wisp });
+          }
+          return finishController(sw, cfg, transport);
+        });
       });
     });
   }
@@ -2123,11 +2455,23 @@
     linkToggle.classList.toggle("on", !!settings.openLinksInProxy);
     linkToggle.setAttribute("aria-checked", settings.openLinksInProxy ? "true" : "false");
   }
+  function paintWisp() {
+    var inp = document.getElementById("wispInput");
+    var st = document.getElementById("wispStatus");
+    if (inp && document.activeElement !== inp) inp.value = settings.wispUrl || "";
+    if (st) {
+      if (sj.wispUrl) st.textContent = "In use: " + sj.wispUrl + (sj.usingExternal ? " (external)" : " (this site)");
+      else if (settings.wispUrl) st.textContent = "Saved: " + settings.wispUrl + " (applies on reload)";
+      else if (sj.serverless) st.textContent = "Auto: external public servers (Vercel mode).";
+      else st.textContent = "Auto: this site first, then public servers.";
+    }
+  }
   function paintSettings() {
     paintDropdown(transportDD, settings.transport, { libcurl: "Libcurl", epoxy: "Epoxy" }, { libcurl: "#6366f1", epoxy: "#0ea5e9" });
     paintDropdown(pageThemeDD, settings.pageTheme, PAGE_THEME_NAMES, PAGE_THEME_DOTS);
     paintDropdown(themeDD, settings.theme, THEME_NAMES, THEME_DOTS);
     paintLinkToggle();
+    try { paintWisp(); } catch (e) {}
   }
   settingsBtn.addEventListener("click", function (e) {
     e.stopPropagation();
@@ -2176,6 +2520,29 @@
     saveSettings();
     paintLinkToggle();
   });
+  (function wireWispInput() {
+    var inp = document.getElementById("wispInput");
+    if (!inp) return;
+    try { inp.value = settings.wispUrl || ""; } catch (e) {}
+    inp.addEventListener("change", function () {
+      var v = (inp.value || "").trim();
+      if (v) {
+        var n = normalizeWispUrl(v);
+        if (!n) {
+          try { inp.value = settings.wispUrl || ""; } catch (e) {}
+          try { paintWisp(); } catch (e2) {}
+          return;
+        }
+        v = n;
+      }
+      if (v === (settings.wispUrl || "")) { try { paintWisp(); } catch (e) {} return; }
+      settings.wispUrl = v;
+      saveSettings();
+      try { paintWisp(); } catch (e) {}
+      setStatus("Switching Wisp - reloading...", "pulse");
+      setTimeout(function () { location.reload(); }, 600);
+    });
+  })();
   function openClearDataModal() {
     if (!clearDataModal) return;
     clearDataInput.value = "";
@@ -2291,6 +2658,7 @@
   /* ---- boot ---- */
   addTab();
   try { applyPageTheme(); } catch (e) {}
+  try { armLateControlHeal(); } catch (e) {}
   try {
     bootScramjet(false).then(function () { hideLoader(); }, function () { hideLoader(); });
   } catch (e) { hideLoader(); }
@@ -2305,7 +2673,15 @@
   window.proxyBrowser = {
     addTab: addTab, closeTab: closeTab, switchTab: switchTab,
     navigate: navigateActive, tabs: tabs, sj: sj, settings: settings,
-    toRealUrl: toRealUrl
+    toRealUrl: toRealUrl,
+    wisp: {
+      normalize: normalizeWispUrl,
+      shortLabel: shortWispLabel,
+      isExternal: isExternalWisp,
+      test: testWispUrl,
+      resolve: resolveWispChoice,
+      serverCfg: getServerCfg
+    }
   };
 })();
 </script>
