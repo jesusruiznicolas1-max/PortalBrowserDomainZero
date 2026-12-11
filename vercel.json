@@ -4,7 +4,7 @@
   "functions": {
     "api/index.js": {
       "maxDuration": 60,
-      "includeFiles": ["index.html", "favicon.ico", "apple-touch-icon.png", "images/**", "public/**", "server.js", "package.json", "vendor/**"]
+      "includeFiles": "{index.html,favicon.ico,apple-touch-icon.png,server.js,package.json,images/**,public/**,vendor/**}"
     }
   },
   "rewrites": [

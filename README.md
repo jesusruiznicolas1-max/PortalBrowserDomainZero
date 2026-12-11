@@ -73,7 +73,10 @@ What changed:
   browser + Vercel function logs) instead of killing the function.
 - `api/index.js` is the Vercel function entry (thin re-export of the app).
 - `vercel.json` rewrites the dynamic paths to `/api/index` and bundles
-  the static files the function needs via `includeFiles`.
+  the static files the function needs via `includeFiles`. NOTE:
+  `functions["api/index.js"].includeFiles` must stay a single
+  brace-expansion string — Vercel's validator rejects arrays there
+  (`should be string`, max 256 chars).
 - `/health` and `/api/health` return `{ ok, serverless, wispUrl }`
   without booting the proxy — hit those first to check the function
   itself is alive. `/api/wisp-config` (and `/wisp-config`) returns
