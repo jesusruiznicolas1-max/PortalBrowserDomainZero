@@ -465,6 +465,8 @@
   .sbtn.danger:hover:not(:disabled) { background: #b91c1c; border-color: #b91c1c; }
   .sbtn:disabled { opacity: .45; cursor: default; }
   #clearCacheBtn, #clearDataBtn { width: 100%; }
+  #wispTestBtn { margin-top: 8px; }
+  #wispTestBtn:disabled { opacity: .55; cursor: default; }
   #wispInput {
     width: 100%; background: var(--surface); border: 1px solid var(--surface-line); color: var(--text);
     border-radius: 10px; padding: 9px 12px; font-size: 13px; outline: none;
@@ -560,6 +562,7 @@
   <div class="srow">
     <label>Wisp server</label>
     <input id="wispInput" type="text" placeholder="Auto (recommended)" autocomplete="off" spellcheck="false" aria-label="Wisp server URL">
+    <button id="wispTestBtn" class="sbtn" type="button">Test connection</button>
     <p class="snote">Auto tries this site first, then public servers. Paste a custom <b>wss://…/wisp/</b> to force it. Empty = auto. Applies on reload.</p>
     <p class="snote" id="wispStatus"></p>
   </div>
@@ -690,6 +693,8 @@
   var activeId = null;
   var tabSeq = 0;
   var sj = { ready: false, controller: null, bootError: null, bootPromise: null, serverless: false, wispUrl: null, usingExternal: false, serverWispUrl: null };
+  sj.stage = null; sj.probeLog = []; sj.wispCandidates = []; sj.wispIndex = -1;
+  sj.autoPickedWisp = false; sj.allProbesFailed = false; sj.failoverScheduled = false;
   var SEARCH = "https://www.google.com/search?q=";
 
   function normalizeWispUrl(raw) {
@@ -752,6 +757,15 @@
   function setStatus(text, cls) {
     statusEl.textContent = text;
     statusEl.className = cls || "";
+  }
+
+  // Boot-stage tracker: narrows "WISP failing" down to assets vs worker
+  // vs transport. Shown in the status pill while booting and in error
+  // details afterwards.
+  function setStage(s) {
+    sj.stage = s;
+    if (s && !sj.ready) setStatus(s, "pulse");
+    try { if (typeof paintWisp === "function") paintWisp(); } catch (e) {}
   }
 
   var loaderHidden = false;
@@ -1332,6 +1346,7 @@
       "<div class=\"errBtns\">" +
         "<button class=\"ebtn primary\" data-act=\"retry\" type=\"button\">Try again</button>" +
         "<button class=\"ebtn\" data-act=\"details\" type=\"button\">Show error details</button>" +
+        "<button class=\"ebtn\" data-act=\"copy\" type=\"button\">Copy details</button>" +
       "</div>" +
       "<pre class=\"errDetails\" hidden></pre>" +
     "</div>";
@@ -1345,6 +1360,14 @@
     lines.push("Wisp endpoint: " + (sj.wispUrl || (sj.ready ? "same-origin /wisp/" : "unavailable")) + (sj.usingExternal ? " (external)" : ""));
     if (sj.serverless) {
       lines.push("Mode: Vercel serverless (external Wisp). Change via Settings > Wisp server or ?wisp=.");
+    }
+    if (sj.stage) lines.push("Stage: " + sj.stage);
+    if (sj.probeLog && sj.probeLog.length) {
+      lines.push("Wisp probes:");
+      for (var pi = 0; pi < sj.probeLog.length; pi++) {
+        var pp = sj.probeLog[pi];
+        lines.push("  " + (pp.ok === true ? "OK    " : pp.ok === "forced" ? "FORCED" : "FAIL  ") + (pp.ms || 0) + "ms " + pp.url + (pp.note ? " (" + pp.note + ")" : ""));
+      }
     }
     if (err) {
       var em = (err && err.message) ? String(err.message) : String(err);
@@ -1363,6 +1386,11 @@
       lines.push("Hint: run the bundled server (npm install && npm run dev),");
       lines.push("then open http://localhost:3030/ over HTTP on localhost or via HTTPS.");
       }
+    }
+    if (sj.bootError && /vendor/i.test(String(sj.bootError))) {
+      lines.push("");
+      lines.push("Fix: the Vercel build must run `npm run vercel-build` (buildCommand)");
+      lines.push("so scripts/warm.js populates vendor/, then redeploy.");
     }
     return lines.join("\n");
   }
@@ -1525,6 +1553,74 @@
     if (detEl) { detEl.textContent = o.details || ""; detEl.hidden = true; }
     if (detBtn) detBtn.textContent = "Show error details";
     if (retryBtn) { retryBtn.disabled = false; retryBtn.textContent = "Try again"; }
+    var copyBtn = box.querySelector('[data-act="copy"]');
+    if (!copyBtn) {
+      var btns0 = box.querySelector(".errBtns");
+      if (btns0) {
+        copyBtn = document.createElement("button");
+        copyBtn.className = "ebtn"; copyBtn.type = "button";
+        copyBtn.setAttribute("data-act", "copy");
+        btns0.appendChild(copyBtn);
+      }
+    }
+    if (copyBtn) {
+      copyBtn.disabled = false; copyBtn.textContent = "Copy details";
+      copyBtn.onclick = function () {
+        var txt = "";
+        try { txt = box.querySelector(".errDetails").textContent || ""; } catch (e) {}
+        function done(ok) {
+          copyBtn.textContent = ok ? "Copied ✓" : "Copy failed";
+          setTimeout(function () { copyBtn.textContent = "Copy details"; }, 1600);
+        }
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(function () { done(true); }, function () { done(false); });
+          } else {
+            var ta = document.createElement("textarea");
+            ta.value = txt;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed"; ta.style.top = "0"; ta.style.left = "0"; ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            try { ta.setSelectionRange(0, ta.value.length); } catch (e) {}
+            var okc = false;
+            try { okc = document.execCommand("copy"); } catch (e) {}
+            try { ta.remove(); } catch (e2) {}
+            done(okc);
+          }
+        } catch (e) { done(false); }
+      };
+    }
+    // Manual escape hatch for transport-class failures: offer another
+    // Wisp server (auto-failover only covers the all-probes-failed case).
+    try {
+      var wispBtn = box.querySelector('[data-act="wisp"]');
+      if (wispBtn) { try { wispBtn.remove(); } catch (e) { wispBtn = null; } }
+      if (o && o.transportFailure && sj.wispUrl && !sj.failoverScheduled) {
+        var alts = wispAlternatives();
+        if (alts.length) {
+          var btns = box.querySelector(".errBtns");
+          if (btns) {
+            wispBtn = document.createElement("button");
+            wispBtn.className = "ebtn"; wispBtn.type = "button";
+            wispBtn.setAttribute("data-act", "wisp");
+            wispBtn.textContent = "Try another Wisp server";
+            (function (nextUrl) {
+              wispBtn.addEventListener("click", function () {
+                wispBtn.disabled = true; wispBtn.textContent = "Switching…";
+                try { resetWispFailover(); } catch (e) {}
+                settings.wispUrl = nextUrl;
+                try { saveSettings(); } catch (e2) {}
+                setTimeout(function () { location.reload(); }, 400);
+              });
+            })(alts[0]);
+            btns.appendChild(wispBtn);
+          }
+        }
+      }
+    } catch (e) {}
+    try { maybeFailoverWisp(tab, o); } catch (e) {}
     fallbackFavicon(tab);
     try { tab.title = "Error - " + new URL(tab.url).hostname.replace(/^www\./, ""); }
     catch (e) { tab.title = "Error"; }
@@ -1607,7 +1703,8 @@
       console.error("service worker error page:", raw);
       showError(tab, {
         message: "The site can't be reached. Check the address and your connection, then try again.",
-        details: errorDetails(tab, { message: raw })
+        details: errorDetails(tab, { message: raw }),
+        transportFailure: !!(sj.ready && sj.wispUrl)
       });
       return;
     }
@@ -1624,6 +1721,7 @@
     // A real page loaded (not a placeholder, not an error): fresh budget for
     // the next navigation's miss retries.
     tab._swAutoRetry = 0;
+    try { resetWispFailover(); } catch (e) {}
   }
 
   function navigateTab(tab, raw) {
@@ -1644,7 +1742,8 @@
       console.error("frame.go failed:", err);
       showError(tab, {
         message: "The site can't be reached. Check the address and your connection, then try again.",
-        details: errorDetails(tab, err)
+        details: errorDetails(tab, err),
+        transportFailure: !!(sj.ready && sj.wispUrl)
       });
     }
 
@@ -2084,11 +2183,14 @@
   function bootScramjet(isRetry) {
     if (sj.bootPromise) return sj.bootPromise;
     sj.bootError = null;
+    sj.failoverScheduled = false;
     setStatus("Scramjet starting...", "pulse");
+    try { setStage("Contacting backend…"); } catch (e) {}
     function useController(controller) {
       sj.controller = controller;
       sj.ready = true;
       setStatus("Scramjet ready - " + (settings.transport === "epoxy" ? "Epoxy" : "Libcurl") + (sj.usingExternal && sj.wispUrl ? " via " + shortWispLabel(sj.wispUrl) : ""), "ok");
+      try { setStage(null); } catch (e) {}
       try { if (typeof paintWisp === "function") paintWisp(); } catch (e) {}
       // Recover tabs stuck on the error screen from an earlier failed boot.
       // Tabs with a pending navigateTab waiter (tab._waitingBoot) navigate
@@ -2137,8 +2239,17 @@
   function getBootstrapConfig() {
     if (bootstrapCfgPromise) return bootstrapCfgPromise;
     bootstrapCfgPromise = fetch("/bootstrap-init.js").then(function (r) {
-      if (!r.ok) throw new Error("backend not detected (HTTP " + r.status + ")");
-      return r.text();
+      return r.text().then(function (text) {
+        if (!r.ok) {
+          var errBody = null;
+          try { errBody = JSON.parse(text); } catch (e) {}
+          if (errBody && errBody.error === "vendor_missing") {
+            throw new Error("Vercel build is missing the Scramjet vendor files (scripts/warm.js didn't run). Open the Vercel deployment's build logs, confirm `npm run vercel-build` ran, then redeploy.");
+          }
+          throw new Error("backend not detected (HTTP " + r.status + ")" + (errBody && errBody.message ? " — " + String(errBody.message).slice(0, 200) : ""));
+        }
+        return text;
+      });
     }).then(function (text) {
       var m = text.match(/init\((\{[\s\S]*\})\)/);
       if (!m) throw new Error("could not parse bootstrap config");
@@ -2204,28 +2315,97 @@
   // Explicit choice is used as-is; otherwise candidates are WS-probed in
   // order and the first reachable one wins.
   function resolveWispChoice(cfg, scfg) {
+    sj.probeLog = [];
+    sj.allProbesFailed = false;
+    function logProbe(url, ok, ms, note) {
+      sj.probeLog.push({ url: url, ok: ok, ms: ms, note: note || "" });
+      if (sj.probeLog.length > 12) sj.probeLog.shift();
+    }
     var custom = normalizeWispUrl(settings.wispUrl);
-    if (custom) return Promise.resolve({ url: custom, usingExternal: isExternalWisp(custom), custom: true });
+    if (custom) {
+      logProbe(custom, "forced", 0, "explicit Settings/?wisp= choice, used as-is");
+      sj.wispCandidates = [custom]; sj.wispIndex = 0;
+      return Promise.resolve({ url: custom, usingExternal: isExternalWisp(custom), custom: true, auto: false, allProbesFailed: false });
+    }
     var same = sameOriginWisp(cfg);
     var cands = [];
     if (scfg && scfg.wispUrl) cands.push(scfg.wispUrl);
     if (!(scfg && scfg.serverless) && same) cands.push(same);
     for (var i = 0; i < PUBLIC_WISP_FALLBACKS.length; i++) cands.push(PUBLIC_WISP_FALLBACKS[i]);
     cands = dedupeUrls(cands);
-    if (!cands.length) return Promise.resolve({ url: same, usingExternal: false });
+    if (!cands.length) {
+      sj.wispCandidates = same ? [same] : []; sj.wispIndex = 0;
+      return Promise.resolve({ url: same, usingExternal: false, auto: true, allProbesFailed: false });
+    }
+    sj.wispCandidates = cands.slice();
     var idx = 0;
     function tryNext() {
       if (idx >= cands.length) {
         var fb = cands[0];
-        return Promise.resolve({ url: fb, usingExternal: isExternalWisp(fb) });
+        sj.wispIndex = 0;
+        sj.allProbesFailed = true;
+        logProbe(fb, false, 0, "no candidate answered; using first anyway");
+        return Promise.resolve({ url: fb, usingExternal: isExternalWisp(fb), auto: true, allProbesFailed: true });
       }
-      var u = cands[idx++];
+      var u = cands[idx]; sj.wispIndex = idx; idx++;
+      var t0 = Date.now();
+      try { setStage("Probing Wisp " + (sj.wispIndex + 1) + "/" + cands.length + "…"); } catch (e) {}
       return testWispUrl(u, 4000).then(function (ok) {
-        if (ok) return { url: u, usingExternal: isExternalWisp(u) };
+        logProbe(u, !!ok, Date.now() - t0, ok ? "websocket open" : "unreachable");
+        if (ok) return { url: u, usingExternal: isExternalWisp(u), auto: true, allProbesFailed: false };
         return tryNext();
       });
     }
     return tryNext();
+  }
+
+  // ---- Wisp failover ----
+  // Auto-advances only when the engine auto-picked a Wisp that never
+  // answered a single probe (traffic is then near-certainly doomed).
+  // Explicit user choices are never auto-switched. Budget is
+  // session-scoped so a reload loop is impossible.
+  function wispFailoverState() {
+    var st = { n: 0 };
+    try {
+      var raw = sessionStorage.getItem("wispFailover");
+      if (raw) st = JSON.parse(raw) || st;
+    } catch (e) {}
+    if (typeof st.n !== "number" || st.n < 0) st.n = 0;
+    return st;
+  }
+  function resetWispFailover() {
+    try { sessionStorage.removeItem("wispFailover"); } catch (e) {}
+  }
+  function wispAlternatives() {
+    var out = [], seen = {};
+    function push(u) {
+      if (u && !seen[u]) { seen[u] = 1; out.push(u); }
+    }
+    if (sj.serverWispUrl) push(normalizeWispUrl(sj.serverWispUrl) || sj.serverWispUrl);
+    for (var i = 0; i < PUBLIC_WISP_FALLBACKS.length; i++) push(PUBLIC_WISP_FALLBACKS[i]);
+    return out.filter(function (u) { return u !== sj.wispUrl; });
+  }
+  function maybeFailoverWisp(tab, o) {
+    if (!o || !o.transportFailure) return;
+    if (!sj.autoPickedWisp || !sj.allProbesFailed || sj.failoverScheduled) return;
+    var cands = (sj.wispCandidates && sj.wispCandidates.length) ? sj.wispCandidates : wispAlternatives();
+    if (!cands.length) return;
+    var st = wispFailoverState();
+    if (st.n >= cands.length) return;
+    var nxt = null;
+    for (var i = 0; i < cands.length; i++) {
+      if (cands[i] !== sj.wispUrl) { nxt = cands[i]; break; }
+    }
+    if (!nxt) return;
+    st.n++;
+    try { sessionStorage.setItem("wispFailover", JSON.stringify(st)); }
+    catch (e) { return; } // can't track budget without storage: never risk a reload loop
+    settings.wispUrl = nxt;
+    try { saveSettings(); } catch (e) {}
+    sj.failoverScheduled = true;
+    var msgEl = tab.el.querySelector(".errMsg");
+    if (msgEl) msgEl.textContent = "That Wisp server didn't answer. Trying " + shortWispLabel(nxt) + "… (" + st.n + "/" + cands.length + ")";
+    setTimeout(function () { location.reload(); }, 1500);
   }
 
   function loadScriptFile(url) {
@@ -2348,6 +2528,7 @@
       // that whole window to install/activate and take control, instead of
       // only starting after the probe finishes (which caused the
       // first-navigation "Cannot GET /~/sj/..." race).
+      try { setStage("Registering worker…"); } catch (e) {}
       var swPromise = registerSw(cfg.swPath);
       var coreScriptsPromise = loadScriptFile(cfg.scramjetBundlePath)
         .then(function () { return loadScriptFile(cfg.scramjetControllerApiPath); })
@@ -2359,15 +2540,30 @@
         var wisp = picked.url;
         sj.wispUrl = wisp;
         sj.usingExternal = !!picked.usingExternal;
+        sj.autoPickedWisp = !!picked.auto;
+        sj.allProbesFailed = !!picked.allProbesFailed;
         try { if (typeof paintWisp === "function") paintWisp(); } catch (e) {}
         var transportScript = (choice === "epoxy") ? cfg.epoxyClientPath : cfg.libcurlClientPath;
-        return loadScriptFile(transportScript).then(function () {
-          var transport;
+        try { setStage("Loading transport…"); } catch (e) {}
+        return loadScriptFile(transportScript).catch(function (err) {
+          // Epoxy client missing (e.g. Vercel vendor/ built without it):
+          // fall back to Libcurl instead of failing the whole boot.
           if (choice === "epoxy") {
+            try { console.warn("epoxy client load failed, falling back to libcurl:", err && err.message ? err.message : err); } catch (e) {}
+            try { setStage("Epoxy unavailable — using Libcurl…"); } catch (e2) {}
+            return loadScriptFile(cfg.libcurlClientPath).then(function () { return "libcurl"; });
+          }
+          throw err;
+        }).then(function (used) {
+          var effChoice = (used === "libcurl") ? "libcurl" : choice;
+          sj.transportUsed = effChoice;
+          var transport;
+          if (effChoice === "epoxy") {
             transport = new window.EpoxyTransport.EpoxyClient({ wisp: wisp });
           } else {
             transport = new window.LibcurlTransport.LibcurlClient({ wisp: wisp });
           }
+          try { setStage("Creating controller…"); } catch (e) {}
           return finishController(sw, cfg, transport);
         });
       });
@@ -2497,6 +2693,7 @@
     if (v === settings.transport) return;
     settings.transport = v;
     saveSettings();
+    try { resetWispFailover(); } catch (e2) {}
     setStatus("Switching transport - reloading...", "pulse");
     setTimeout(function () { location.reload(); }, 600);
   });
@@ -2538,9 +2735,66 @@
       if (v === (settings.wispUrl || "")) { try { paintWisp(); } catch (e) {} return; }
       settings.wispUrl = v;
       saveSettings();
+      try { resetWispFailover(); } catch (e2) {}
       try { paintWisp(); } catch (e) {}
       setStatus("Switching Wisp - reloading...", "pulse");
       setTimeout(function () { location.reload(); }, 600);
+    });
+  })();
+  (function wireWispTest() {
+    var btn = document.getElementById("wispTestBtn");
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      var st = document.getElementById("wispStatus");
+      var raw = "";
+      try { raw = document.getElementById("wispInput").value || ""; } catch (e) {}
+      var target = normalizeWispUrl(raw);
+      btn.disabled = true;
+      btn.textContent = "Testing…";
+      function finish(msg) {
+        btn.disabled = false;
+        btn.textContent = "Test connection";
+        try { if (st) st.textContent = msg; } catch (e) {}
+      }
+      if (target) {
+        var t0 = Date.now();
+        testWispUrl(target, 6000).then(function (ok) {
+          finish((ok ? "✓ Reachable (" : "✗ Unreachable (") + (Date.now() - t0) + "ms): " + target +
+            (ok ? " — change the field + reload to use it." : " — check the URL or try another server."));
+        }, function (err) {
+          finish("✗ Test error: " + ((err && err.message) || err));
+        });
+        return;
+      }
+      // Empty field = auto mode: probe the same ordered candidates boot would use.
+      (function () {
+        var scfg = { serverless: !!sj.serverless, wispUrl: sj.serverWispUrl || null };
+        getBootstrapConfig().then(function (cfg) {
+          return sameOriginWisp(cfg);
+        }, function () { return null; }).then(function (same) {
+          var cands = [];
+          if (scfg.wispUrl) cands.push(scfg.wispUrl);
+          if (!scfg.serverless && same) cands.push(same);
+          for (var i = 0; i < PUBLIC_WISP_FALLBACKS.length; i++) cands.push(PUBLIC_WISP_FALLBACKS[i]);
+          cands = dedupeUrls(cands);
+          if (!cands.length) { finish("Nothing to test."); return; }
+          var lines = [], k = 0;
+          try { if (st) st.textContent = "Testing 1/" + cands.length + "… " + cands[0]; } catch (e) {}
+          function next() {
+            if (k >= cands.length) { finish(lines.join(" · ")); return; }
+            var u = cands[k++];
+            var t1 = Date.now();
+            testWispUrl(u, 5000).then(function (ok) {
+              lines.push((ok ? "✓ " : "✗ ") + u + " (" + (Date.now() - t1) + "ms)");
+              next();
+            }, function () {
+              lines.push("✗ " + u + " (error)");
+              next();
+            });
+          }
+          next();
+        });
+      })();
     });
   })();
   function openClearDataModal() {
@@ -2680,7 +2934,9 @@
       isExternal: isExternalWisp,
       test: testWispUrl,
       resolve: resolveWispChoice,
-      serverCfg: getServerCfg
+      serverCfg: getServerCfg,
+      resetFailover: resetWispFailover,
+      alternatives: wispAlternatives
     }
   };
 })();

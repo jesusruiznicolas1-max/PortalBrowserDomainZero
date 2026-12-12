@@ -134,7 +134,30 @@ Steps:
 - **"Vercel mode: connecting through external Wisp"** — normal on
   Vercel. Auto mode tries public Wisp servers; if they are down, paste
   your own `wss://…/wisp/` in Settings → Wisp server (or `?wisp=…`, or
-  `WISP_URL` on Vercel) and reload.
+  `WISP_URL` on Vercel) and reload. Both public fallbacks
+  (`wss://wisp.mercurywork.shop/wisp/`, `wss://anura.pro/wisp/`) were
+  verified with real proxied traffic through the pinned libcurl client.
+- **Diagnosing a Wisp failure on Vercel** — the error screen's
+  **Show error details** (plus the new **Copy details** button) now
+  reports the boot **Stage** (`Contacting backend` → `Registering
+  worker` → `Probing Wisp` → `Loading transport` → `Creating
+  controller`) and every **Wisp probe** with its result, e.g.
+  `OK 277ms wss://wisp.mercurywork.shop/wisp/ (websocket open)` or
+  `FAIL 4000ms … (unreachable)`. Read it top-down:
+  - Stage stuck at `Contacting backend` + `vendor` in the error →
+    the Vercel build didn't run `scripts/warm.js` (`vendor/` missing).
+    Confirm `npm run vercel-build` in the build logs, then redeploy.
+  - All probes `FAIL` → your network (or country/firewall) is blocking
+    those hosts, or they're down. Use **Settings → Test connection**
+    to re-probe without reloading; paste your own server to fix it.
+  - A probe `OK` but pages still fail with `Internal Service Worker
+    Error` → the engine boots but traffic fails. The app offers
+    **Try another Wisp server** on the error screen, and auto-switches
+    (once per candidate, session-scoped) when the picked Wisp never
+    answered a probe. If every Wisp behaves this way, the target site
+    itself may be blocking proxy egress — try another site.
+  - `Settings → Test connection` probes either your typed URL or, when
+    the field is empty, the full auto-mode candidate list — no reload.
 - **Blank page after navigation** — check the terminal for Wisp errors and
   the browser console for service-worker errors. HTTPS (or localhost) is required.
 - **Deep links (`/?goto=https://example.com`)** — the tab waits for the
