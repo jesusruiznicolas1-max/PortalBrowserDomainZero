@@ -1392,6 +1392,13 @@
       lines.push("Fix: the Vercel build must run `npm run vercel-build` (buildCommand)");
       lines.push("so scripts/warm.js populates vendor/, then redeploy.");
     }
+    if (sj.bootError && /backend not detected|could not reach|could not parse bootstrap|HTTP \d+|bootstrap-init/i.test(String(sj.bootError))) {
+      lines.push("");
+      lines.push("Fix: the deployment isn't serving the server function. In Vercel,");
+      lines.push("set the project Root Directory to `src/` (where package.json +");
+      lines.push("vercel.json live), confirm the build ran `npm run vercel-build`,");
+      lines.push("then redeploy. Check /api/health and /bootstrap-init.js directly.");
+    }
     return lines.join("\n");
   }
 
@@ -2184,6 +2191,12 @@
     if (sj.bootPromise) return sj.bootPromise;
     sj.bootError = null;
     sj.failoverScheduled = false;
+    // Fresh boot: drop stale probe/stage state from any earlier attempt,
+    // so error details never show the previous boot's "Probing Wisp 1/2…"
+    // next to a new asset/config failure.
+    sj.probeLog = []; sj.wispCandidates = []; sj.wispIndex = -1;
+    sj.wispUrl = null; sj.usingExternal = false;
+    sj.autoPickedWisp = false; sj.allProbesFailed = false;
     setStatus("Scramjet starting...", "pulse");
     try { setStage("Contacting backend…"); } catch (e) {}
     function useController(controller) {
@@ -2213,6 +2226,9 @@
     function noBackend(message) {
       sj.ready = false;
       sj.bootError = message || "bootstrap-init.js missing (no Node backend)";
+      // Terminal stage: freeze the last-known step on the failure itself so
+      // a stale "Probing Wisp 1/2…" from an earlier attempt can't linger.
+      sj.stage = "Boot failed: " + sj.bootError;
       if (sj.serverless) setStatus("Wisp connection failed", "bad");
       else setStatus("Node backend required", "bad");
       try { if (typeof paintWisp === "function") paintWisp(); } catch (e) {}
@@ -2246,13 +2262,19 @@
           if (errBody && errBody.error === "vendor_missing") {
             throw new Error("Vercel build is missing the Scramjet vendor files (scripts/warm.js didn't run). Open the Vercel deployment's build logs, confirm `npm run vercel-build` ran, then redeploy.");
           }
-          throw new Error("backend not detected (HTTP " + r.status + ")" + (errBody && errBody.message ? " — " + String(errBody.message).slice(0, 200) : ""));
+          var snippet = String(text || "").replace(/\s+/g, " ").slice(0, 160);
+          throw new Error("backend not detected (HTTP " + r.status + ")" + (errBody && errBody.message ? " — " + String(errBody.message).slice(0, 200) : snippet ? " — body starts with: " + snippet : ""));
         }
         return text;
-      });
+      }, function () { throw new Error("could not read backend response for /bootstrap-init.js (HTTP " + r.status + ")"); });
+    }, function (ferr) {
+      throw new Error("could not reach /bootstrap-init.js (" + (ferr && ferr.message ? ferr.message : String(ferr)) + ") — the server function may be down or this host serves only static files");
     }).then(function (text) {
       var m = text.match(/init\((\{[\s\S]*\})\)/);
-      if (!m) throw new Error("could not parse bootstrap config");
+      if (!m) {
+        var head = String(text || "").replace(/\s+/g, " ").slice(0, 160);
+        throw new Error("could not parse bootstrap config (expected init({...}) — response starts with: " + (head || "(empty)") + "). The deployment may be serving a fallback/static page instead of the server function.");
+      }
       return JSON.parse(m[1]);
     }).catch(function (err) {
       bootstrapCfgPromise = null;
@@ -2567,6 +2589,18 @@
           return finishController(sw, cfg, transport);
         });
       });
+    }, function (assetErr) {
+      // The asset/config fetch failed before anything else ran: still
+      // record the serverless flag (cached value or hostname heuristic,
+      // no extra wait) so the error screen shows the right Mode + hint
+      // instead of defaulting to "Node backend".
+      try {
+        var sc = serverCfgCache;
+        if (sc) { sj.serverless = !!sc.serverless; sj.serverWispUrl = sc.wispUrl || null; }
+        else if (/\.vercel\.app$/i.test(location.hostname)) sj.serverless = true;
+      } catch (e) {}
+      try { if (typeof paintWisp === "function") paintWisp(); } catch (e2) {}
+      throw assetErr;
     });
   }
 

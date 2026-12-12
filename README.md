@@ -147,6 +147,13 @@ Steps:
   - Stage stuck at `Contacting backend` + `vendor` in the error →
     the Vercel build didn't run `scripts/warm.js` (`vendor/` missing).
     Confirm `npm run vercel-build` in the build logs, then redeploy.
+  - `Boot failed: backend not detected (HTTP …)` / `could not reach
+    /bootstrap-init.js` / `could not parse bootstrap config` → the
+    deployment serves static files but not the server function (wrong
+    Root Directory is the usual cause: Vercel must use `src/`, where
+    `package.json` + `vercel.json` live). Fix the Root Directory,
+    redeploy, then open `/api/health` (expect `{"ok":true,...}`) and
+    `/bootstrap-init.js` (expect `async function initBootstrap`) directly.
   - All probes `FAIL` → your network (or country/firewall) is blocking
     those hosts, or they're down. Use **Settings → Test connection**
     to re-probe without reloading; paste your own server to fix it.
