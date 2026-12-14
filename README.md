@@ -128,6 +128,23 @@ Steps:
 
 ## Troubleshooting
 
+- **"Wisp connection failed" vs "Backend setup failed" (status pill on Vercel)** —
+  these are two different problems:
+  - `Backend setup failed` = the UI couldn't load `/bootstrap-init.js`.
+    Fix the deploy first: Vercel project **Root Directory must be `src/`**
+    (where `package.json` + `vercel.json` live), and the build logs must show
+    `npm run vercel-build` populating `vendor/`. Then check
+    `/api/health` → `{"ok":true,"serverless":true,...}` and
+    `/bootstrap-init.js` → `async function initBootstrap`. If either fails,
+    redeploy after fixing the Root Directory.
+  - `Wisp connection failed` = assets loaded but no Wisp answered.
+    Open **Settings → Test connection** (empty field = probe the full auto
+    list). If both public fallbacks `FAIL`, your network is blocking them or
+    they're down: paste your own `wss://…/wisp/` in **Settings → Wisp server**
+    (or `?wisp=wss://…`, or `WISP_URL` env on Vercel) and reload. The reliable
+    production fix is hosting your own Wisp: deploy this same `src/` to a
+    long-lived host (Render / Railway / Fly.io: `npm install && npm start`),
+    then set `WISP_URL=wss://your-host/wisp/` on the Vercel project.
 - **"Node backend required"** — you opened the HTML file directly or on a
   host without the Node server. Run `node server.js` and use
   `http://localhost:3030/`.
@@ -154,6 +171,10 @@ Steps:
     `package.json` + `vercel.json` live). Fix the Root Directory,
     redeploy, then open `/api/health` (expect `{"ok":true,...}`) and
     `/bootstrap-init.js` (expect `async function initBootstrap`) directly.
+  - `Boot failed: Failed to load script /scram/…` (or `/controller/…`,
+    `/clients/…`, `/sw.js`) → `/bootstrap-init.js` loads but the build's
+    `vendor/` is incomplete. Check the build logs for `scripts/warm.js`
+    errors, confirm every `vendor/*.js` line printed, then redeploy.
   - All probes `FAIL` → your network (or country/firewall) is blocking
     those hosts, or they're down. Use **Settings → Test connection**
     to re-probe without reloading; paste your own server to fix it.

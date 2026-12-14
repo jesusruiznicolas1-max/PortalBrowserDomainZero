@@ -1399,6 +1399,12 @@
       lines.push("vercel.json live), confirm the build ran `npm run vercel-build`,");
       lines.push("then redeploy. Check /api/health and /bootstrap-init.js directly.");
     }
+    if (sj.bootError && /Failed to load script|\/(scram|controller|clients)\/|\/sw\.js/i.test(String(sj.bootError))) {
+      lines.push("");
+      lines.push("Fix: a proxy asset failed to load — the build's vendor/ is");
+      lines.push("incomplete. Check the Vercel build logs for scripts/warm.js");
+      lines.push("errors, confirm every vendor/*.js line printed, then redeploy.");
+    }
     return lines.join("\n");
   }
 
@@ -2229,7 +2235,12 @@
       // Terminal stage: freeze the last-known step on the failure itself so
       // a stale "Probing Wisp 1/2…" from an earlier attempt can't linger.
       sj.stage = "Boot failed: " + sj.bootError;
-      if (sj.serverless) setStatus("Wisp connection failed", "bad");
+      // On Vercel this is almost always a deploy-config problem (wrong Root
+      // Directory, or vendor/ missing because vercel-build didn't run) — not
+      // the public Wisp servers. Label it accurately so users fix the right
+      // thing; true Wisp-probe failures surface on the error screen instead.
+      if (sj.serverless && /vendor|backend not detected|could not reach|could not parse bootstrap|HTTP \d+|bootstrap-init|Failed to load script|\/(scram|controller|clients)\//i.test(sj.bootError)) setStatus("Backend setup failed", "bad");
+      else if (sj.serverless) setStatus("Wisp connection failed", "bad");
       else setStatus("Node backend required", "bad");
       try { if (typeof paintWisp === "function") paintWisp(); } catch (e) {}
       tabs.forEach(function (tab) { paintSetupSlot(tab); });
@@ -2238,7 +2249,18 @@
     var p = bootWithTransport(settings.transport).then(useController, function (err) {
       console.warn("transport boot failed, trying stock initBootstrap:", err && err.message ? err.message : err);
       if (typeof window.initBootstrap === "function") {
-        return window.initBootstrap().then(useController, function () { return noBackend(); });
+        // Stock fallback: propagate the REAL failure reason (from either
+        // attempt) instead of the generic default — otherwise deployments
+        // with a partially-missing vendor/ (e.g. /scram/scramjet.js 404)
+        // report only "bootstrap-init.js missing", hiding the true cause.
+        return window.initBootstrap().then(useController, function (err2) {
+          try { console.warn("stock initBootstrap also failed:", err2 && err2.message ? err2.message : err2); } catch (e) {}
+          var m2 = err2 && err2.message ? String(err2.message) : String(err2);
+          if (m2 && m2 !== "undefined" && m2 !== "null") return noBackend(m2);
+          var m1 = err && err.message ? String(err.message) : String(err);
+          if (m1 && m1 !== "undefined" && m1 !== "null") return noBackend(m1);
+          return noBackend();
+        });
       }
       return noBackend(err && err.message ? String(err.message) : String(err));
     });
