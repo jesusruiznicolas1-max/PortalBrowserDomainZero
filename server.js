@@ -100,16 +100,6 @@ const VENDOR_BOOTSTRAP_CONFIG = {
   scramjetWasmPath: "/scram/scramjet.wasm",
   scramjetUtilsBundlePath: "/scram/scramjet-utils.js",
 };
-const VENDOR_FILES = {
-  "/controller/controller.api.js": "controller.api.js",
-  "/controller/controller.inject.js": "controller.inject.js",
-  "/controller/controller.sw.js": "controller.sw.js",
-  "/scram/scramjet.js": "scramjet.js",
-  "/scram/scramjet.wasm": "scramjet.wasm",
-  "/scram/scramjet-utils.js": "scramjet-utils.js",
-  "/clients/libcurl-client.js": "libcurl-client.js",
-  "/clients/epoxy-client.js": "epoxy-client.js",
-};
 let vendorClientCache = null;
 async function getVendorClient() {
   if (vendorClientCache !== null) return vendorClientCache;
@@ -166,13 +156,50 @@ if (IS_SERVERLESS) {
         "});\n",
     );
   });
-  for (const [url, file] of Object.entries(VENDOR_FILES)) {
-    app.get(url, (req, res) => {
-      const opts =
-        file.endsWith(".wasm") || url.endsWith(".wasm")
-          ? { headers: { "Content-Type": "application/wasm" } }
-          : undefined;
-      res.sendFile(path.join(VENDOR_DIR, file), opts, (err) => {
+  // Serve the whole mirrored vendor tree (not just the entry files):
+  // sibling chunks, source maps, renames and future files keep working.
+  // Historical aliases: the 1.x client bundle `scramjet.all.js` (renamed
+  // to `scramjet_bundled.js` in 2.x) and the old root `/scramjet-utils.js`
+  // layout. Stale tabs/caches running old code request these and would
+  // otherwise 404-loop here; the alias lets them boot instead.
+  const VENDOR_ALIASES = {
+    "/scram/scramjet.all.js": "scram/scramjet_bundled.js",
+    "/scramjet-utils.js": "scram/scramjet-utils.js",
+  };
+  const VENDOR_DIRS = [
+    ["/controller/", "controller/"],
+    ["/scram/", "scram/"],
+    ["/clients/", "clients/"],
+    ["/clients-libcurl/", "clients-libcurl/"],
+    ["/clients-epoxy/", "clients-epoxy/"],
+  ];
+  app.use((req, res, next) => {
+    if (req.method !== "GET" && req.method !== "HEAD") return next();
+    let rel = VENDOR_ALIASES[req.path];
+    let aliased = !!rel;
+    if (!rel) {
+      for (const [prefix, dir] of VENDOR_DIRS) {
+        if (req.path.startsWith(prefix) && req.path.length > prefix.length) {
+          rel = dir + req.path.slice(prefix.length);
+          break;
+        }
+      }
+      if (!rel) return next();
+    }
+    if (aliased) {
+      console.warn(`[proxy] serving historical alias ${req.path} (stale client?)`);
+    }
+    const file = path.normalize(path.join(VENDOR_DIR, rel));
+    if (!file.startsWith(VENDOR_DIR + path.sep)) {
+      return res
+        .status(400)
+        .json({ error: "bad_path", message: "Invalid asset path." });
+    }
+    {
+      const opts = file.endsWith(".wasm")
+        ? { headers: { "Content-Type": "application/wasm" } }
+        : undefined;
+      res.sendFile(file, opts, (err) => {
         if (err) {
           if (err.code === "ENOENT") return vendorMissing(res);
           res.status(err.status || 500).json({
@@ -181,8 +208,8 @@ if (IS_SERVERLESS) {
           });
         }
       });
-    });
-  }
+    }
+  });
 }
 
 // ---- lazy proxy bootstrap ----

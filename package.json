@@ -14,14 +14,14 @@
     "node": ">=18.x"
   },
   "dependencies": {
-    "@mercuryworkshop/epoxy-transport": "latest",
-    "@mercuryworkshop/proxy-bootstrap": "latest",
-    "@mercuryworkshop/proxy-transports": "latest",
+    "@mercuryworkshop/epoxy-transport": "3.0.2",
+    "@mercuryworkshop/proxy-bootstrap": "0.0.5",
+    "@mercuryworkshop/proxy-transports": "1.0.2",
     "express": "^4.21.2"
   },
   "devDependencies": {
-    "@mercuryworkshop/scramjet": "latest",
-    "@mercuryworkshop/scramjet-controller": "latest",
-    "@mercuryworkshop/scramjet-utils": "latest"
+    "@mercuryworkshop/scramjet": "2.1.0",
+    "@mercuryworkshop/scramjet-controller": "0.1.0",
+    "@mercuryworkshop/scramjet-utils": "0.1.0"
   }
 }

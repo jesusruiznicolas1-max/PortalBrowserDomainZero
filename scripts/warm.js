@@ -8,7 +8,7 @@
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { cp, mkdir, stat } from "node:fs/promises";
+import { cp, mkdir, readdir, stat } from "node:fs/promises";
 
 const require = createRequire(import.meta.url);
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -19,9 +19,11 @@ const { bootstrap } = await import("@mercuryworkshop/proxy-bootstrap");
 // Warms controller + utils + scramjet + libcurl, then epoxy too
 // (second call reuses the rest from disk).
 await bootstrap({ transport: "libcurl" });
+let epoxyWarmed = true;
 try {
   await bootstrap({ transport: "epoxy" });
 } catch (e) {
+  epoxyWarmed = false;
   console.warn("[warm] epoxy warm failed (non-fatal):", e?.message || e);
 }
 
@@ -29,20 +31,42 @@ try {
 const entry = require.resolve("@mercuryworkshop/proxy-bootstrap");
 const DOWNLOADS = path.join(path.dirname(entry), ".downloads");
 
-const FILES = [
-  ["controller/package/dist/controller.api.js", "controller.api.js"],
-  ["controller/package/dist/controller.inject.js", "controller.inject.js"],
-  ["controller/package/dist/controller.sw.js", "controller.sw.js"],
-  ["scramjet/package/dist/scramjet.js", "scramjet.js"],
-  ["scramjet/package/dist/scramjet.wasm", "scramjet.wasm"],
-  ["scramjet-utils/package/dist/scramjet-utils.js", "scramjet-utils.js"],
-  ["libcurl-transport/package/dist/index.js", "libcurl-client.js"],
-  ["epoxy-transport/package/dist/index.js", "epoxy-client.js"],
+// Mirror whole dist directories, not a hand-picked file list: sibling
+// chunks, source maps, renames (e.g. the historical 1.x bundle name
+// `scramjet.all.js`, now `scramjet_bundled.js`) and future files keep
+// working without code edits. The server maps URL prefixes onto these
+// directories (see server.js).
+const DIRS = [
+  ["controller/package/dist", "controller"],
+  ["scramjet/package/dist", "scram"],
+  ["scramjet-utils/package/dist", "scram"],
+  ["libcurl-transport/package/dist", "clients-libcurl"],
 ];
+if (epoxyWarmed) DIRS.push(["epoxy-transport/package/dist", "clients-epoxy"]);
+else console.warn("[warm] skipping epoxy vendor copy (warm failed)");
 
 await mkdir(VENDOR, { recursive: true });
-for (const [src, dest] of FILES) {
-  await cp(path.join(DOWNLOADS, src), path.join(VENDOR, dest));
+for (const [src, dest] of DIRS) {
+  await mkdir(path.join(VENDOR, dest), { recursive: true });
+  await cp(path.join(DOWNLOADS, src), path.join(VENDOR, dest), {
+    recursive: true,
+  });
+}
+// Stable entry names the browser config expects:
+await mkdir(path.join(VENDOR, "clients"), { recursive: true });
+await cp(
+  path.join(VENDOR, "clients-libcurl", "index.js"),
+  path.join(VENDOR, "clients", "libcurl-client.js"),
+);
+if (epoxyWarmed) {
+  await cp(
+    path.join(VENDOR, "clients-epoxy", "index.js"),
+    path.join(VENDOR, "clients", "epoxy-client.js"),
+  );
+} else {
+  console.warn(
+    "[warm] vendor/clients/epoxy-client.js missing — the UI falls back to Libcurl automatically",
+  );
 }
 // bootstrap-client.js is bundled into bootstrap-init.js (base64 data URL).
 await cp(
@@ -50,8 +74,17 @@ await cp(
   path.join(VENDOR, "bootstrap-client.js"),
 );
 
-for (const [, dest] of [...FILES, ["", "bootstrap-client.js"]]) {
-  const s = await stat(path.join(VENDOR, dest));
-  console.log(`vendor/${dest} ${(s.size / 1024).toFixed(1)} KiB`);
+// Log the whole tree so the build logs show exactly what will be served.
+async function walkVendor(dir, base, out) {
+  for (const name of await readdir(dir)) {
+    const full = path.join(dir, name);
+    const s = await stat(full);
+    if (s.isDirectory()) await walkVendor(full, base + name + "/", out);
+    else out.push([base + name, s.size]);
+  }
+  return out;
+}
+for (const [rel, size] of await walkVendor(VENDOR, "vendor/", [])) {
+  console.log(`${rel} ${(size / 1024).toFixed(1)} KiB`);
 }
 console.log("[warm] complete:", VENDOR);

@@ -44,8 +44,13 @@ generator's `index.html`), then run the server above.
 
 ## Versions
 
-`package.json` pins `latest` for all `@mercuryworkshop/*` packages, so
-`npm install` always pulls the newest Scramjet release (2.x at time of writing).
+`package.json` pins exact `@mercuryworkshop/*` versions (scramjet 2.1.0,
+controller 0.1.0, utils 0.1.0, epoxy 3.0.2, libcurl 2.0.6, bootstrap
+0.0.5) — never `latest`. The 3.x alphas already exist on npm and the
+dist file layout changes between majors (e.g. the 1.x bundle
+`scramjet.all.js` became `scramjet_bundled.js` in 2.x), so floating
+`latest` would silently change what `scripts/warm.js` downloads and what
+the browser requests. Bump the pins deliberately and redeploy.
 
 ## Deploying to Vercel (fixed `500 FUNCTION_INVOCATION_FAILED`)
 
@@ -77,6 +82,14 @@ What changed:
   `functions["api/index.js"].includeFiles` must stay a single
   brace-expansion string — Vercel's validator rejects arrays there
   (`should be string`, max 256 chars).
+- `scripts/warm.js` mirrors whole `*/dist` directories into `vendor/`
+  (`controller/`, `scram/`, `clients-libcurl/`, `clients-epoxy/`, plus
+  stable `clients/*.js` entry names) and `server.js` serves any file under
+  those URL prefixes — not a hand-picked file list — so sibling chunks,
+  renames and future files keep working. Historical aliases are served
+  too: `/scram/scramjet.all.js` → `scramjet_bundled.js` (the 1.x bundle
+  name; stale tabs/caches running old code request it and would otherwise
+  404-loop) and `/scramjet-utils.js` → `/scram/scramjet-utils.js`.
 - `/health` and `/api/health` return `{ ok, serverless, wispUrl }`
   without booting the proxy — hit those first to check the function
   itself is alive. `/api/wisp-config` (and `/wisp-config`) returns
@@ -175,6 +188,15 @@ Steps:
     `/clients/…`, `/sw.js`) → `/bootstrap-init.js` loads but the build's
     `vendor/` is incomplete. Check the build logs for `scripts/warm.js`
     errors, confirm every `vendor/*.js` line printed, then redeploy.
+  - Repeated `/scram/scramjet.all.js` 404s in the Vercel logs (with
+    everything else 200) → a **stale tab/cache** is running old (1.x-era)
+    client code: no current file references that name (verified against
+    the published packages). The server now aliases it to the 2.x full
+    bundle, but hard-reset anyway: close **all** tabs on the deployment
+    (including preview URLs), unregister its service workers
+    (DevTools → Application → Service Workers), clear site data for the
+    origin, then load fresh. Preview deployments are immutable — an old
+    preview tab keeps requesting old asset names forever.
   - All probes `FAIL` → your network (or country/firewall) is blocking
     those hosts, or they're down. Use **Settings → Test connection**
     to re-probe without reloading; paste your own server to fix it.
