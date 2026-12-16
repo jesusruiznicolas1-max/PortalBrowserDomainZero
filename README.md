@@ -270,3 +270,12 @@ Steps:
   replaces it with the normal "The site can't be reached" error screen,
   including the **Try another Wisp server** escape hatch when a Wisp
   endpoint is in use.
+- **Enter in the address bar sometimes seems ignored, then navigates late**
+  — two races: Scramjet 0.2 alpha's synchronous `Frame.go()` returns
+  `undefined`, and calling `.catch()` on it threw, aborting the submit
+  handler; and the URL-watcher plugin's stale events from the page being
+  left overwrote `tab.url` and the address bar back to the old site until
+  the new page committed. `go()` results are now normalized, stale watcher
+  reports are ignored while a user navigation is in flight, watcher values
+  are stored as strings, and the address bar is never overwritten while
+  the user is editing it.
