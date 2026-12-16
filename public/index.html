@@ -945,6 +945,8 @@
     tab._themeObs = null; tab._themeObsDoc = null;
     try { if (tab._schemeRescanT) clearTimeout(tab._schemeRescanT); } catch (e) {}
     tab._schemeRescanT = null;
+    try { if (tab._netErrTimer) clearTimeout(tab._netErrTimer); } catch (e) {}
+    tab._netErrTimer = null;
     try { tab.el.remove(); } catch (e) {}
     tabs.splice(idx, 1);
     if (activeId === id) {
@@ -1645,6 +1647,13 @@
     var retryBtn = box ? box.querySelector('[data-act="retry"]') : null;
     if (retryBtn) { retryBtn.disabled = true; retryBtn.textContent = "Retrying..."; }
     tab._swAutoRetry = 0;
+    // Manual retry of a missed-worker failure: rebuild from scratch
+    // (unregister the worker, drop its stored state, reload with ?goto=)
+    // instead of repeating the same in-page retry that just failed.
+    // Bounded per target URL; the budget resets on a successful load.
+    var msgEl = box ? box.querySelector(".errMsg") : null;
+    var msg = msgEl ? (msgEl.textContent || "") : "";
+    if (tab.url && /proxy worker/i.test(msg) && hardResetWorkerAndReload(tab, true)) return;
     function go() { navigateTab(tab, tab.url || ""); }
     if (!sj.ready) { bootScramjet(true).then(go, go); }
     else { go(); }
@@ -1656,17 +1665,83 @@
   // every iframe load and route it to our error screen instead.
   var SW_ERR_PREFIX = "Internal Service Worker Error:";
   // How many times a "missed the proxy worker" navigation is retried
-  // automatically (via frame.go) before surfacing the error screen.
-  var SW_MISS_MAX_RETRIES = 5;
+  // automatically (heal the controller<->worker link, then frame.go)
+  // before surfacing the error screen.
+  var SW_MISS_MAX_RETRIES = 3;
   var SW_MISS_RETRY_DELAY = 900;
+  // Last-resort escalation for a navigation that keeps missing the worker:
+  // unregister the service worker(s), drop the worker's stored controller
+  // prefixes (CacheStorage "$controller$sw", used by Scramjet 0.2 alpha to
+  // re-find its controller after a worker restart), and reload the page
+  // with ?goto=<target> so the navigation replays on a completely fresh
+  // boot. This is the recovery the alpha worker itself prescribes ("reload
+  // the proxy page") and needs no controller internals. Budgeted per
+  // target URL in sessionStorage (survives the reload, resets on success)
+  // so it can never reload-loop.
+  var SW_MISS_RELOAD_MAX = 2;
+  function swMissReloadKey(url) { return "swMissReload:" + url; }
+  function swMissReloadCount(url) {
+    try { return parseInt(sessionStorage.getItem(swMissReloadKey(url)) || "0", 10) || 0; }
+    catch (e) { return 0; }
+  }
+  function reloadPageWithGoto(targetUrl) {
+    try {
+      var u = new URL(location.href);
+      u.searchParams.set("goto", targetUrl);
+      u.hash = "";
+      location.replace(u.toString());
+    } catch (e) { location.reload(); }
+  }
+  function hardResetWorkerAndReload(tab, manual) {
+    var url = tab && tab.url;
+    if (!url) return false;
+    var n = swMissReloadCount(url);
+    if (n >= SW_MISS_RELOAD_MAX && !manual) return false;
+    if (manual && n >= SW_MISS_RELOAD_MAX + 1) return false;
+    try { sessionStorage.setItem(swMissReloadKey(url), String(n + 1)); } catch (e) {}
+    console.warn("missed proxy worker: unregistering worker and reloading (rebuild " + (n + 1) + ")");
+    var reloaded = false;
+    function go() {
+      if (reloaded) return;
+      reloaded = true;
+      reloadPageWithGoto(url);
+    }
+    setTimeout(go, 2500); // never trap the user here
+    try {
+      var jobs = [];
+      if ("serviceWorker" in navigator && navigator.serviceWorker.getRegistrations) {
+        jobs.push(navigator.serviceWorker.getRegistrations().then(function (regs) {
+          return Promise.all(regs.map(function (r) {
+            return Promise.resolve(r.unregister()).catch(function () {});
+          }));
+        }).catch(function () {}));
+      }
+      if (window.caches && caches.delete) {
+        jobs.push(Promise.resolve(caches.delete("$controller$sw")).catch(function () {}));
+      }
+      Promise.all(jobs).then(go, go);
+    } catch (e) { go(); }
+    return true;
+  }
+  function workerDiagnostic() {
+    try {
+      if (!("serviceWorker" in navigator)) return "\nWorker: service workers unsupported in this browser";
+      var c = navigator.serviceWorker.controller;
+      return "\nWorker: " + (c ? c.scriptURL + " (state " + c.state + ")" : "no worker controlling this page");
+    } catch (e) { return ""; }
+  }
   function scheduleSwMissRetry(tab, txt) {
     tab._swAutoRetry = (tab._swAutoRetry || 0) + 1;
     if (tab._swAutoRetry > SW_MISS_MAX_RETRIES) {
       tab._swAutoRetry = 0;
       console.error("proxy frame missed service worker (Cannot GET):", txt.slice(0, 300));
+      // In-page healing didn't restore routing. Escalate to a bounded
+      // hard rebuild (unregister worker + reload with ?goto=) before
+      // giving up — repeating the same retry would just miss again.
+      if (hardResetWorkerAndReload(tab, false)) return;
       showError(tab, {
-        message: "The page missed the proxy worker while it was starting. Try again — it usually loads on retry.",
-        details: errorDetails(tab, { message: txt.slice(0, 600) })
+        message: "The proxy worker isn't responding. Try again below to rebuild it — if it keeps failing, unregister this site's service worker (DevTools → Application → Service Workers) or clear site data for this site, then reload.",
+        details: errorDetails(tab, { message: txt.slice(0, 600) + workerDiagnostic() })
       });
       return;
     }
@@ -1686,29 +1761,96 @@
         });
       }
       if (!sj.ready || !sj.controller) {
-        bootScramjet(true).then(doGo, function () {});
+        bootScramjet(true).then(function () { return healWorkerLink(); }).then(doGo, function () { doGo(); });
         return;
       }
-      doGo();
+      // Re-register this controller with the (possibly restarted) worker
+      // before retrying: a worker that restarted without the revive
+      // reaching us routes nothing, so a bare frame.go() would just miss
+      // again and loop on the placeholder page. healWorkerLink() always
+      // resolves; the small delay lets the worker process the init.
+      healWorkerLink().then(function () {
+        setTimeout(doGo, 250);
+      }, function () { doGo(); });
     }, SW_MISS_RETRY_DELAY * attempt);
   }
+  function clearNetErrTimer(tab) {
+    try { if (tab._netErrTimer) clearTimeout(tab._netErrTimer); } catch (e) {}
+    tab._netErrTimer = null;
+  }
+  // A proxied navigation that failed at the network level never produces a
+  // readable document: Scramjet 0.2 alpha answers transport failures with
+  // Response.error(), and the browser replaces the frame content with its
+  // own neterror page ("This site can't be reached" / "connection was
+  // refused") whose document is cross-origin/opaque — contentDocument is
+  // null or throws. Proxied pages are always same-origin and readable, so
+  // an unreadable document after we issued frame.go() means the navigation
+  // failed. Give it a short grace period (slow commits / redirect chains
+  // can look unreadable transiently), re-check, then show our error screen
+  // instead of leaving the browser's raw error page on screen.
+  function scheduleNetErrorCheck(tab) {
+    if (!tab || tab._netErrTimer) return;
+    if (!(sj.ready && tab.frameObj)) return;
+    var url = tab.url;
+    tab._netErrTimer = setTimeout(function () {
+      tab._netErrTimer = null;
+      if (!tab.el || !tab.el.parentNode) return;
+      if (tab.url !== url) return;
+      var doc = null;
+      try { doc = tab.iframe.contentDocument; } catch (e) {}
+      var readable = false;
+      if (doc && doc.body) {
+        try { void doc.body.innerText; readable = true; } catch (e) {}
+      }
+      if (readable) {
+        // Readable after all — let the normal checks judge this document.
+        checkServiceWorkerError(tab);
+        return;
+      }
+      console.error("proxy navigation failed (browser error page):", url);
+      showError(tab, {
+        message: "The site can't be reached. Check the address and your connection, then try again.",
+        details: errorDetails(tab, { message: "The browser reported a connection error for this navigation (no page content was returned — e.g. connection refused). The site itself, the Wisp server, or the network path to them may be down or blocking the connection." + workerDiagnostic() }),
+        transportFailure: !!(sj.ready && sj.wispUrl)
+      });
+    }, 1200);
+  }
+
   function checkServiceWorkerError(tab) {
     if (!tab || !tab.url) return;
     var doc = null;
-    try { doc = tab.iframe.contentDocument; } catch (e) { return; }
-    if (!doc || !doc.body) return;
+    var docUnreadable = false;
+    try { doc = tab.iframe.contentDocument; } catch (e) { docUnreadable = true; }
+    if (docUnreadable || !doc || !doc.body) {
+      // No readable document. If a proxied navigation is actually in
+      // flight, this is a browser neterror page (see above) — verify
+      // after a grace period and show our error screen if it persists.
+      if (sj.ready && tab.frameObj) scheduleNetErrorCheck(tab);
+      return;
+    }
+    // A readable document arrived: any pending neterror check is moot.
+    clearNetErrTimer(tab);
     // The server's /~/ fallback page reloads itself until the service
     // worker takes over — not an error, keep the loader while it heals.
     try {
       if (doc.body.hasAttribute("data-sw-retry") || doc.querySelector("[data-sw-retry]") || doc.title === "Proxy worker starting...") {
         showTabLoader(tab);
+        // First sighting for this navigation: actively repair the
+        // controller<->worker link. The placeholder's own reloads only
+        // heal once the worker is routing again, which never happens if
+        // the worker restarted and lost our registration. Guarded per
+        // URL so its reload loop doesn't churn message ports.
+        if (tab._swHealUrl !== tab.url) {
+          tab._swHealUrl = tab.url;
+          try { healWorkerLink(); } catch (e) {}
+        }
         return;
       }
     } catch (e) {}
     var ct = "";
     try { ct = doc.contentType || ""; } catch (e) {}
     var txt = "";
-    try { txt = doc.body.innerText || ""; } catch (e) { return; }
+    try { txt = doc.body.innerText || ""; } catch (e) { scheduleNetErrorCheck(tab); return; }
     txt = txt.replace(/^\s+/, "");
     if (txt.indexOf(SW_ERR_PREFIX) === 0) {
       if (ct && ct.indexOf("html") !== -1) return;
@@ -1719,6 +1861,16 @@
         details: errorDetails(tab, { message: raw }),
         transportFailure: !!(sj.ready && sj.wispUrl)
       });
+      return;
+    }
+    // Scramjet 0.2 alpha answers a navigation whose owning controller
+    // never revived with a plain 503 ("Proxy controller for this page is
+    // gone; reload the proxy page.") instead of falling through to the
+    // network. That is a missed worker, not a successful load — route it
+    // through the same heal/retry/rebuild path as "Cannot GET" below
+    // instead of falling through and resetting the retry budget.
+    if (txt.indexOf("Proxy controller for this page is gone") !== -1) {
+      scheduleSwMissRetry(tab, txt);
       return;
     }
     // A /~/sj/... request that reached the network instead of the service
@@ -1732,8 +1884,11 @@
       return;
     }
     // A real page loaded (not a placeholder, not an error): fresh budget for
-    // the next navigation's miss retries.
+    // the next navigation's miss retries, and clear any hard-rebuild
+    // reload budget accumulated for this target.
     tab._swAutoRetry = 0;
+    tab._swHealUrl = null;
+    try { sessionStorage.removeItem(swMissReloadKey(tab.url)); } catch (e) {}
     try { resetWispFailover(); } catch (e) {}
   }
 
@@ -1744,6 +1899,8 @@
     tab.favUrl = null;
     tab.customTitle = false;
     tab._swAutoRetry = 0;
+    tab._swHealUrl = null;
+    clearNetErrTimer(tab);
     if (tab.id === activeId) urlInput.value = url;
     tab.title = "Loading...";
     renderTabs();
@@ -2473,13 +2630,32 @@
       return navigator.serviceWorker.ready.then(function () {
         if (registration.active) return registration.active;
         if (registration.installing) {
-          return new Promise(function (resolve) {
+          return new Promise(function (resolve, reject) {
             var sw = registration.installing;
-            if (sw.state === "activated") return resolve(registration.active);
+            if (!sw) { resolve(registration.active); return; }
+            if (sw.state === "activated") { resolve(registration.active); return; }
+            var settled = false;
+            // Without a redundant/timeout exit this wait can hang boot
+            // forever when the worker fails to install (e.g. /sw.js or
+            // the controller script it importScripts 404s).
+            var timer = setTimeout(function () {
+              if (settled) return;
+              settled = true;
+              reject(new Error("service worker did not activate within 20s (check that /sw.js and /controller/controller.sw.js load without errors)"));
+            }, 20000);
             sw.addEventListener("statechange", function onChange() {
               if (sw.state === "activated") {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timer);
                 sw.removeEventListener("statechange", onChange);
                 resolve(registration.active);
+              } else if (sw.state === "redundant") {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timer);
+                sw.removeEventListener("statechange", onChange);
+                reject(new Error("service worker failed to install (/sw.js or the controller script it imports may be missing or erroring)"));
               }
             });
           });
@@ -2488,7 +2664,7 @@
           return new Promise(function (resolve) {
             var settled = false;
             function done() {
-              if (!settled) { settled = true; resolve(navigator.serviceWorker.controller); }
+              if (!settled) { settled = true; resolve(navigator.serviceWorker.controller || registration.active); }
             }
             try {
               navigator.serviceWorker.addEventListener("controllerchange", done, { once: true });
@@ -2521,6 +2697,48 @@
     });
   }
 
+  // Repair the page-controller <-> service-worker link. Scramjet's worker
+  // only routes /~/ requests after a controller posts $controller$init;
+  // that registration lives only in the worker's memory, so a worker
+  // restart (idle kill, update) empties it. The worker tries to revive
+  // controllers with a one-shot broadcast 100ms after startup, but that
+  // is easy to miss (the 5s guard window right after boot, a broadcast
+  // fired before our listener existed, or the controller's captured
+  // worker having gone redundant). When that happens every navigation
+  // falls through to the network and loops on the server's "Proxy worker
+  // starting..." placeholder. Re-posting the init to the *current* active
+  // worker restores routing in place, without a page reload (which would
+  // lose open tabs). Best-effort: uses the controller's own
+  // setupMessagePort() when present, and always resolves.
+  function healWorkerLink() {
+    if (!sj.controller || !("serviceWorker" in navigator)) return Promise.resolve();
+    var ctrl = sj.controller;
+    function reinit(worker) {
+      if (!worker) return;
+      try { ctrl.serviceWorkerController = worker; } catch (e) {}
+      try {
+        if (typeof ctrl.setupMessagePort === "function") ctrl.setupMessagePort();
+      } catch (e) {
+        try { console.warn("worker heal: could not re-register controller with worker:", e); } catch (x) {}
+      }
+    }
+    var fresh;
+    try {
+      fresh = navigator.serviceWorker.getRegistration().then(function (reg) {
+        function current() { return (reg && reg.active) || navigator.serviceWorker.controller || null; }
+        if (!reg) return current();
+        // update() also surfaces a replaced worker; if a new one
+        // activates mid-flight, the controllerchange heal re-runs this.
+        return reg.update().then(current, current);
+      }, function () { return navigator.serviceWorker.controller || null; });
+    } catch (e) {
+      fresh = Promise.resolve(navigator.serviceWorker.controller || null);
+    }
+    return fresh.then(reinit, function () {
+      reinit(navigator.serviceWorker.controller || null);
+    }).catch(function () {});
+  }
+
   // If the worker takes control late (after we already navigated and hit
   // the "missed the proxy worker" path), retry those error tabs
   // automatically so the user never has to click "Try again".
@@ -2532,7 +2750,7 @@
         if (!box || box.hidden) return;
         var msgEl = box.querySelector(".errMsg");
         var msg = msgEl ? (msgEl.textContent || "") : "";
-        if (msg.indexOf("missed the proxy worker") === -1) return;
+        if (!/proxy worker/i.test(msg)) return;
         tab._swAutoRetry = 0;
         setPageMode(tab, "page");
         showTabLoader(tab);
@@ -2549,7 +2767,9 @@
     try {
       if (!("serviceWorker" in navigator)) return;
       navigator.serviceWorker.addEventListener("controllerchange", function () {
-        setTimeout(healMissedWorkerTabs, 300);
+        // A new worker instance starts with an empty controller registry,
+        // so re-register first, then retry any missed tabs.
+        healWorkerLink().then(function () { setTimeout(healMissedWorkerTabs, 300); }, function () { setTimeout(healMissedWorkerTabs, 300); });
       });
     } catch (e) {}
   }
@@ -2631,7 +2851,15 @@
     api.config.injectPath = cfg.scramjetControllerInjectPath;
     api.config.wasmPath = cfg.scramjetWasmPath;
     api.config.scramjetPath = cfg.scramjetBundlePath;
-    return new api.Controller({ serviceworker: sw, transport: transport });
+    // Post the controller's init message to the worker actually
+    // controlling this page right now (registerSw may have resolved with
+    // the registration's previous active worker if an update landed in
+    // between — posting init to a redundant worker silently loses it,
+    // and the worker then routes nothing: the "Proxy worker starting..."
+    // loop).
+    var worker = sw;
+    try { if (navigator.serviceWorker.controller) worker = navigator.serviceWorker.controller; } catch (e) {}
+    return new api.Controller({ serviceworker: worker, transport: transport });
   }
 
   /* ---- wire up UI ---- */

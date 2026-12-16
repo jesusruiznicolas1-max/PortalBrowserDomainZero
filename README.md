@@ -216,15 +216,57 @@ Steps:
   error, the backend really is unreachable; check the server terminal.
 - **Private IP blocked** — intentional. The proxy refuses RFC1918 / loopback
   destinations to prevent SSRF against your LAN.
+- **"Proxy worker starting... retrying..." refreshing forever** — the tab's
+  navigation reached the server instead of the service worker, and kept
+  missing. The usual cause is a restarted worker (idle kill or update):
+  Scramjet's worker only routes `/~/…` after the page controller registers
+  with it, that registration lives only in worker memory, and the worker's
+  one-shot revive broadcast is easy to miss — so the worker routes nothing
+  and every navigation falls through to the network placeholder. The UI now
+  repairs that link automatically (re-registers the controller with the
+  current worker on placeholder sighting, on retry, and on
+  `controllerchange`), the placeholder gives up after ~8s by redirecting to
+  a terminal page the UI detects on load, and miss-retries are bounded
+  (3) before the error screen. If you still see it loop: hard-reload once
+  (DevTools → Application → Service Workers → Unregister, then reload), and
+  confirm `/sw.js` and `/controller/controller.sw.js` load without errors
+  (a failed worker install now surfaces as a boot error instead of hanging).
 - **"Cannot GET /~/sj/..."** — this was the first-visit race where the
   service worker wasn't controlling the page yet, so the frame's request
   reached Express instead of the worker. The client now waits for worker
   control before navigating (up to 8s, and SW registration + scripts boot
   in parallel with the Wisp probe so the worker gets a head start), the
   server answers those stray requests with a self-retrying placeholder
-  (up to ~24s instead of a raw 404, and it clears its retry counter when
-  it gives up so the next attempt starts fresh), and the UI auto-retries
-  frame.go() up to 5 times plus heals on late controllerchange — so you
+  (up to ~8s, then it redirects to a terminal "Cannot GET" page so the
+  client actually notices and can retry), and the UI re-registers its
+  controller with the worker and auto-retries frame.go() up to 3 times
+  plus heals on late controllerchange — so you
   should no longer see "The page missed the proxy worker while it was
   starting" on first load. Any leftover case still routes to the error
   screen with a working retry button.
+- **"The proxy worker isn't responding" / retrying doesn't help** — in-page
+  retries (re-registering the controller with the worker, then `frame.go()`)
+  exhausted without the worker routing again, which usually means stale
+  worker state (an old service worker or corrupted stored controller
+  prefixes from a previous deploy). Retries now escalate instead of
+  repeating themselves: after the in-page attempts, the UI unregisters the
+  site's service workers, drops the worker's stored prefixes, and reloads
+  with `?goto=<target>` so the navigation replays on a fresh boot
+  (budgeted to 2 automatic reloads per target; the error screen's
+  **Try again** performs the same rebuild once more). This also covers
+  Scramjet 0.2 alpha's dead-controller reply ("Proxy controller for this
+  page is gone; reload the proxy page"), which the UI now recognizes as a
+  missed worker instead of mistaking it for a loaded page. If it still
+  fails after a rebuild: DevTools → Application → Service Workers →
+  Unregister, clear site data for the origin, hard-reload — and check the
+  error details' **Worker:** line plus the console for `/sw.js` /
+  `/controller/controller.sw.js` load errors.
+- **Browser "refused to connect" / "This site can't be reached" page inside
+  the frame instead of the built-in error screen** — transport failures
+  (site or Wisp unreachable) make Scramjet's worker answer with a network
+  error, so the browser swaps in its own neterror page, whose document the
+  UI cannot read (cross-origin). The UI now detects that unreadable
+  document after a proxied navigation (with a short grace re-check) and
+  replaces it with the normal "The site can't be reached" error screen,
+  including the **Try another Wisp server** escape hatch when a Wisp
+  endpoint is in use.

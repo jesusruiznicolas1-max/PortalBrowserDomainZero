@@ -300,11 +300,39 @@ if (!IS_SERVERLESS) {
 // Return a tiny self-retrying page instead of that raw 404, so the frame
 // heals itself once the worker takes control (usually well under a second,
 // occasionally several seconds on a cold first visit while the worker
-// installs). The client (checkServiceWorkerError) ignores this placeholder
-// while it retries, auto-retries frame.go() if it degrades to
-// "Cannot GET", and only shows an error if those retries give up too.
+// installs). The placeholder reloads for at most ~8s. The client
+// (checkServiceWorkerError) ignores it while it retries, actively
+// re-registers its controller with the worker (the usual reason a
+// navigation keeps missing is a restarted worker that lost that
+// registration), auto-retries frame.go() a bounded number of times, and
+// only shows an error screen if those retries give up too.
+//
+// Giving up must be a real navigation, not an in-place DOM mutation: the
+// client only checks for the terminal state on iframe load, so the old
+// mutate-in-place give-up fired no load event and the tab sat on the
+// flashing placeholder forever (manual reload just restarted the cycle).
+// On give-up the placeholder redirects to ?__swmiss=1, which this handler
+// answers with a terminal "Cannot GET /~/..." document that the client
+// detects on load.
 app.use((req, res, next) => {
   if (!req.path.startsWith("/~/")) return next();
+  function escHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+  if (req.query && req.query.__swmiss) {
+    return res
+      .status(404)
+      .set("Content-Type", "text/html; charset=utf-8")
+      .send(
+        "<!doctype html><html><head><meta charset=\"utf-8\">" +
+          "<title>Cannot GET " + escHtml(req.path) + "</title></head>" +
+          "<body><pre>Cannot GET " + escHtml(req.path) + "</pre></body></html>",
+      );
+  }
   res
     .status(503)
     .set("Content-Type", "text/html; charset=utf-8")
@@ -312,7 +340,7 @@ app.use((req, res, next) => {
       "<!doctype html><html><head><meta charset=\"utf-8\">" +
         "<title>Proxy worker starting...</title></head>" +
         '<body data-sw-retry="1"><p style="font:14px sans-serif;color:#888">Proxy worker starting&hellip; retrying&hellip;</p>' +
-        "<script>(function(){try{var k='swretry:'+location.pathname;var n=0;try{n=parseInt(sessionStorage.getItem(k)||'0',10)||0;}catch(x){n=0;}if(n<40){try{sessionStorage.setItem(k,String(n+1));}catch(x){}setTimeout(function(){location.reload();},600);}else{try{sessionStorage.removeItem(k);}catch(x){}document.title='Cannot GET '+location.pathname;try{document.body.removeAttribute('data-sw-retry');}catch(x){}document.body.innerHTML='<pre>Cannot GET '+location.pathname+'</pre>';}}catch(e){setTimeout(function(){location.reload();},1000);}})();</script>" +
+        "<script>(function(){try{var MAX=12;var k='swretry:'+location.pathname;var n=0;var storageOk=true;try{n=parseInt(sessionStorage.getItem(k)||'0',10)||0;}catch(x){storageOk=false;}if(!storageOk){n=parseInt((location.search.match(/[?&]__swn=(\\d+)/)||[])[1]||'0',10)||0;}if(n<MAX){if(storageOk){try{sessionStorage.setItem(k,String(n+1));}catch(x){}}var u=location.pathname+(storageOk?'':'?__swn='+(n+1));setTimeout(function(){location.replace(u);},700);}else{if(storageOk){try{sessionStorage.removeItem(k);}catch(x){}}location.replace(location.pathname+'?__swmiss=1');}}catch(e){setTimeout(function(){location.reload();},1000);}})();</script>" +
         "</body></html>",
     );
 });
