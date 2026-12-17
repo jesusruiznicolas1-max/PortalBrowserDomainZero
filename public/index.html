@@ -916,8 +916,7 @@
     var qi = page.querySelector("#quickInput");
     if (qf) qf.addEventListener("submit", function (e) {
       e.preventDefault();
-      navigateActive(qi.value);
-      qi.blur();
+      try { navigateActive(qi.value); } finally { qi.blur(); }
     });
     var chips = page.querySelectorAll(".chip");
     for (var c = 0; c < chips.length; c++) {
@@ -1555,6 +1554,7 @@
 
   function showError(tab, o) {
     o = o || {};
+    tab._pendingNav = null;
     hideTabLoader(tab);    setPageMode(tab, "error");
     var box = tab.el.querySelector(".errWrap");
     if (!box) return;
@@ -1888,6 +1888,7 @@
     // reload budget accumulated for this target.
     tab._swAutoRetry = 0;
     tab._swHealUrl = null;
+    tab._pendingNav = null;
     try { sessionStorage.removeItem(swMissReloadKey(tab.url)); } catch (e) {}
     try { resetWispFailover(); } catch (e) {}
   }
@@ -1900,6 +1901,7 @@
     tab.customTitle = false;
     tab._swAutoRetry = 0;
     tab._swHealUrl = null;
+    tab._pendingNav = url;
     clearNetErrTimer(tab);
     if (tab.id === activeId) urlInput.value = url;
     tab.title = "Loading...";
@@ -1918,7 +1920,13 @@
     }
 
     if (sj.ready && tab.frameObj) {
-      tab.frameObj.go(url).catch(onFail);
+      // Scramjet 0.2 alpha's Frame.go() is synchronous and returns
+      // undefined (older versions return a promise). Calling .catch on
+      // its result threw a TypeError on every address-bar navigation:
+      // the navigation was already issued, but the throw aborted the
+      // submit handler (address bar never blurred) and made Enter look
+      // ignored. Normalize both shapes before attaching .catch.
+      Promise.resolve().then(function () { return tab.frameObj.go(url); }).catch(onFail);
     } else if (sj.ready && sj.controller) {
       ensureFrame(tab).then(function () {
         return tab.frameObj.go(url);
@@ -2327,9 +2335,23 @@
       if (window.$scramjetUtils) {
         plugins.push(new window.$scramjetUtils.HttpCachePlugin());
         plugins.push(new window.$scramjetUtils.UrlWatcherPlugin(function (url) {
-          tab.url = url;
+          var u = String(url);
+          // Stale report from the document being navigated away from: a
+          // user-entered navigation is in flight (tab._pendingNav) and
+          // this URL is not its target. Ignoring it keeps tab.url and the
+          // address bar from reverting to the old site until the new page
+          // commits — which made Enter look ignored ("stays on the current
+          // site, then suddenly navigates").
+          if (tab._pendingNav) {
+            if (u === tab._pendingNav) tab._pendingNav = null;
+            else return;
+          }
+          tab.url = u;
           tab.customTitle = false;
-          if (tab.id === activeId) urlInput.value = url;
+          // Never clobber the address bar while the user is editing it:
+          // SPA/history URL churn on the current page would otherwise
+          // replace what they typed before they can submit it.
+          if (tab.id === activeId && document.activeElement !== urlInput) urlInput.value = u;
           if (!detectPageTitle(tab, false)) {
             tab.title = "Loading...";
             renderTabs();
@@ -2865,8 +2887,7 @@
   /* ---- wire up UI ---- */
   urlForm.addEventListener("submit", function (e) {
     e.preventDefault();
-    navigateActive(urlInput.value);
-    urlInput.blur();
+    try { navigateActive(urlInput.value); } finally { urlInput.blur(); }
   });
   newTabBtn.addEventListener("click", function () { addTab(); });
   backBtn.addEventListener("click", function () {
